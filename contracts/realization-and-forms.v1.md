@@ -1,6 +1,6 @@
 # Realization and Forms Contract - v1
 
-Status: Approved (2026-12-04)
+Status: DRAFT AMENDMENT (pending sign-off; approved baseline: f4709ee)
 Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contracts/verification-and-review.v1.md`.
 
 **Who relies on this:** Viewers experiencing finished Setpiece outputs in a browser or host Canvas, calling agents embedding or sharing deliverables, and builders implementing the two runtimes.
@@ -21,7 +21,9 @@ Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contrac
 
    ```text
    ?capture=1           Skips start gate, audio playback, and idle auto-advance
+   ?notext=1            Hides non-diegetic overlay text for visual-story diagnostic checks only
    window.__ready       Boolean set true once fonts, textures, and WebGL shaders are compiled
+   window.__textAt(x)   Returns active on-screen text strings and viewport bounding boxes at time t or progress u
    Cinematic API        window.__film = { duration, beatCount, seek(t), gotoBeat(i), proj?(id) }
    Scroll API           window.__seek(u)  (u in 0..1), window.__settle()
    ```
@@ -57,7 +59,7 @@ Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contrac
 
 8. **Reversibility, mobile art direction, and reduced motion.**
    - Forward, backward, and jump scrolling produce bit-identical frames at any coordinate (`window.__seek(u)`). Keyboard scrolling (`Arrow`, `Page`, `Space`, `Home`, `End`) works alongside wheel and touch.
-   - Mobile portrait (`390x844`) uses per-plate focal-point reframing (`focalX`, `focalY`, `zoom`, `panY`), optional soft top/bottom light veils, and piecewise pacing so subjects are never cropped away or covered by copy.
+   - Mobile portrait (`390x844`) uses per-plate focal-point reframing (`focalX`, `focalY`, `zoom`, `panY`), optional soft top/bottom light veils, and piecewise pacing so subjects and **key visual relationships** (such as source, destination, and connecting trace, or subject and referent) remain intelligible rather than cropping half the relationship off-screen; supply an alternate portrait composition where a simple crop breaks the relationship.
    - `prefers-reduced-motion: reduce` switches cleanly to a complete stacked reading edition carrying the full narrative and imagery in normal document flow.
 
 ## Check
