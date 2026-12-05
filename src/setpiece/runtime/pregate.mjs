@@ -6,6 +6,20 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 
+async function captureShot(page, options) {
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await page.screenshot(options);
+      return;
+    } catch (err) {
+      lastErr = err;
+      await page.waitForTimeout(150 * (attempt + 1));
+    }
+  }
+  throw lastErr;
+}
+
 function loadPlaywright(explicitPath) {
   const candidates = [
     explicitPath,
@@ -194,7 +208,7 @@ async function main() {
     await seekCoord(page, form, coord);
     const fname = `d${String(i).padStart(3, '0')}.jpg`;
     const fpath = path.join(dirs.desktop, fname);
-    await page.screenshot({ path: fpath, type: 'jpeg', quality: 82 });
+    await captureShot(page, { path: fpath, type: 'jpeg', quality: 82 });
     const textItems = await readActiveText(page, coord);
     result.desktopFrames.push({ label: fname, coord, path: fpath });
     result.textSnapshots.push({ coord, items: textItems });
@@ -207,7 +221,7 @@ async function main() {
     await seekCoord(page, form, coord);
     const fname = `m${String(i).padStart(3, '0')}.png`;
     const fpath = path.join(dirs.motion, fname);
-    await page.screenshot({ path: fpath, type: 'png' });
+    await captureShot(page, { path: fpath, type: 'png' });
     result.motionFrames.push({ label: fname, coord, path: fpath });
   }
 
@@ -234,7 +248,7 @@ async function main() {
       const c = +(sw.start + ((sw.end - sw.start) * k) / Math.max(1, steps - 1)).toFixed(4);
       await seekCoord(page, form, c);
       const fp = path.join(sdir, `s${String(k).padStart(2, '0')}.jpg`);
-      await page.screenshot({ path: fp, type: 'jpeg', quality: 82 });
+      await captureShot(page, { path: fp, type: 'jpeg', quality: 82 });
       frames.push({ label: `${sw.name}-${k}`, coord: c, path: fp });
     }
     result.stripGroups.push({ name: sw.name, frames });
@@ -251,11 +265,11 @@ async function main() {
     const c = detCheckpoints[i];
     await seekCoord(page, form, c);
     const p1 = path.join(dirs.det, `cp${i}_a.png`);
-    await page.screenshot({ path: p1, type: 'png' });
+    await captureShot(page, { path: p1, type: 'png' });
     await seekCoord(page, form, jumpTarget);
     await seekCoord(page, form, c);
     const p2 = path.join(dirs.det, `cp${i}_b.png`);
-    await page.screenshot({ path: p2, type: 'png' });
+    await captureShot(page, { path: p2, type: 'png' });
     result.detPairs.push({ coord: c, a: p1, b: p2 });
   }
 
@@ -283,7 +297,7 @@ async function main() {
     const coord = form === 'cinematic' ? +(((detected.duration || 60) * i) / (ntCount - 1)).toFixed(3) : +(i / (ntCount - 1)).toFixed(4);
     await seekCoord(ntPage, form, coord);
     const fp = path.join(dirs.notext, `nt${String(i).padStart(2, '0')}.jpg`);
-    await ntPage.screenshot({ path: fp, type: 'jpeg', quality: 80 });
+    await captureShot(ntPage, { path: fp, type: 'jpeg', quality: 80 });
     result.notextFrames.push({ label: `nt${i}`, coord, path: fp });
   }
   await ntPage.close();
@@ -299,7 +313,7 @@ async function main() {
     const coord = form === 'cinematic' ? +(((detected.duration || 60) * i) / (pCount - 1)).toFixed(3) : +(i / (pCount - 1)).toFixed(4);
     await seekCoord(pPage, form, coord);
     const fp = path.join(dirs.portrait, `p${String(i).padStart(2, '0')}.jpg`);
-    await pPage.screenshot({ path: fp, type: 'jpeg', quality: 82 });
+    await captureShot(pPage, { path: fp, type: 'jpeg', quality: 82 });
     result.portraitFrames.push({ label: `p${i}`, coord, path: fp });
   }
   await pPage.close();
@@ -312,7 +326,7 @@ async function main() {
     await live.waitForFunction(() => window.__ready === true, null, { timeout: 60000 }).catch(() => {});
     await live.waitForTimeout(250);
     const gateShot = path.join(dirs.ui, 'start-gate.jpg');
-    await live.screenshot({ path: gateShot, type: 'jpeg', quality: 80 });
+    await captureShot(live, { path: gateShot, type: 'jpeg', quality: 80 });
     result.uiSnapshots.start_gate = gateShot;
     await live.evaluate(() => {
       const btn = [...document.querySelectorAll('button')].find((b) => b.offsetParent !== null);
@@ -326,7 +340,7 @@ async function main() {
     await live.keyboard.press('o');
     await live.waitForTimeout(300);
     const ovShot = path.join(dirs.ui, 'overview.jpg');
-    await live.screenshot({ path: ovShot, type: 'jpeg', quality: 80 });
+    await captureShot(live, { path: ovShot, type: 'jpeg', quality: 80 });
     result.uiSnapshots.overview = ovShot;
     await live.keyboard.press('o');
     await live.keyboard.press('c');

@@ -1,7 +1,9 @@
 """Command line entry point for Setpiece."""
 
+import asyncio
 from collections.abc import Callable
 import io
+import json
 from pathlib import Path
 import sys
 from typing import Annotated, Any
@@ -16,7 +18,16 @@ from typer.models import CommandFunctionType
 
 from setpiece import lib
 from setpiece.core.skill import DISTRIBUTION
-from setpiece.schemas import FormKind, SetpieceError
+from setpiece.schemas import (
+    AgentProvider,
+    FormKind,
+    GroundingMode,
+    PregateReport,
+    ReasoningEffort,
+    ReviewReport,
+    SetpieceError,
+    StoryboardHandoff,
+)
 
 
 class CapabilityCommand(TyperCommand):
@@ -72,15 +83,11 @@ class SmartToolTyper(typer.Typer):
 app = SmartToolTyper(
     no_args_is_help=True,
     pretty_exceptions_show_locals=False,
-    # `-h` is the terse summary and `--help` is the skill, at both scopes. On the root, the callback's parameter
-    # claims `--help` and Click drops a help option name a parameter already took, which leaves the generated
-    # summary on `-h`; on a capability, CapabilityCommand splits the two itself.
     context_settings={"help_option_names": ["-h", "--help"]},
 )
 
 
 def _print_skill(value: bool) -> None:
-    """Answer the root `--help` with the skill the library composes, leaving `-h` to Typer."""
     if value:
         typer.echo(lib.skill())
         raise typer.Exit()
@@ -90,6 +97,32 @@ def _print_version(value: bool) -> None:
     if value:
         typer.echo(f"{DISTRIBUTION} {lib.version()}")
         raise typer.Exit()
+
+
+def _load_brief_and_storyboard(
+    brief: str,
+    brief_file: Path | None,
+    storyboard_path: Path | None,
+) -> tuple[str, StoryboardHandoff | None]:
+    resolved_brief = brief
+    if brief_file is not None:
+        if not brief_file.is_file():
+            raise SetpieceError(
+                code="brief-file-not-found",
+                message=f"Brief file does not exist: {brief_file}.",
+                remedy="Pass a valid path to `--brief-file` or supply `--brief` inline.",
+            )
+        resolved_brief = brief_file.read_text(encoding="utf-8")
+    loaded_sb: StoryboardHandoff | None = None
+    if storyboard_path is not None:
+        if not storyboard_path.is_file():
+            raise SetpieceError(
+                code="storyboard-not-found",
+                message=f"Storyboard file does not exist: {storyboard_path}.",
+                remedy="Pass a valid JSON path to `--storyboard`.",
+            )
+        loaded_sb = StoryboardHandoff.model_validate(json.loads(storyboard_path.read_text(encoding="utf-8")))
+    return resolved_brief, loaded_sb
 
 
 @app.callback()
@@ -222,6 +255,208 @@ def pregate(
             typer.echo(f"  NOTE: {note}", err=True)
     if not report.ok:
         raise typer.Exit(code=1)
+
+
+@app.command()
+def plan(
+    project: Annotated[Path, typer.Argument(help="Directory where the Production Study is written.")],
+    form: Annotated[FormKind, typer.Option("--form", help="Target form: cinematic or scroll.")],
+    brief: Annotated[str, typer.Option("--brief", help="Topic or creative brief text.")] = "",
+    brief_file: Annotated[Path | None, typer.Option("--brief-file", help="Path to a brief Markdown/text file.")] = None,
+    storyboard: Annotated[
+        Path | None, typer.Option("--storyboard", help="Path to a StoryboardHandoff JSON file.")
+    ] = None,
+    grounding: Annotated[GroundingMode, typer.Option("--grounding", help="factual, hybrid, or creative.")] = "factual",
+    narration: Annotated[bool, typer.Option("--narration", help="Enable Cinematic narration + subtitles.")] = False,
+    slice_beats: Annotated[int, typer.Option("--slice-beats", help="Number of beats in playable vertical slice.")] = 2,
+    agent_provider: Annotated[AgentProvider | None, typer.Option("--agent-provider", help="Agent provider.")] = None,
+    model: Annotated[str | None, typer.Option("--model", help="Model ID as <provider>/<model>.")] = None,
+    review_model: Annotated[
+        str | None, typer.Option("--review-model", help="Optional independent review model.")
+    ] = None,
+    reasoning_effort: Annotated[
+        ReasoningEffort | None, typer.Option("--reasoning-effort", help="Reasoning effort.")
+    ] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Print the report as JSON.")] = False,
+) -> None:
+    """Produce a Gate 0-2 Production Study with playable vertical slice. Model-backed."""
+    resolved_brief, loaded_sb = _load_brief_and_storyboard(brief, brief_file, storyboard)
+    report = asyncio.run(
+        lib.plan(
+            project_dir=project,
+            form=form,
+            brief=resolved_brief,
+            storyboard=loaded_sb,
+            grounding=grounding,
+            narration=narration,
+            slice_beats=slice_beats,
+            agent_provider=agent_provider,
+            model=model,
+            review_model=review_model,
+            reasoning_effort=reasoning_effort,
+        )
+    )
+    if json_output:
+        typer.echo(report.model_dump_json(indent=2))
+    else:
+        typer.echo(f"plan [{report.status}] {report.project_dir} (riskiest={report.riskiest_beat})")
+        if report.study_html_path:
+            typer.echo(f"  study: {report.study_html_path}")
+        if report.awaiting_asset_ids:
+            typer.echo(f"  awaiting assets: {', '.join(report.awaiting_asset_ids)}")
+        typer.echo(f"  next: {report.next_step}")
+
+
+@app.command()
+def review(
+    html_path: Annotated[Path, typer.Argument(help="Path to the standalone HTML deliverable.")],
+    review_dir: Annotated[
+        Path | None, typer.Option("--review-dir", help="Directory holding pregate artifacts.")
+    ] = None,
+    project: Annotated[
+        Path | None, typer.Option("--project", help="Project directory with treatment/fact-sheet.")
+    ] = None,
+    agent_provider: Annotated[AgentProvider | None, typer.Option("--agent-provider", help="Agent provider.")] = None,
+    model: Annotated[str | None, typer.Option("--model", help="Model ID as <provider>/<model>.")] = None,
+    review_model: Annotated[
+        str | None, typer.Option("--review-model", help="Optional independent review model.")
+    ] = None,
+    reasoning_effort: Annotated[
+        ReasoningEffort | None, typer.Option("--reasoning-effort", help="Reasoning effort.")
+    ] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Print the report as JSON.")] = False,
+) -> None:
+    """Run independent multi-lens director vision review. Model-backed."""
+    rdir = (review_dir or (html_path.resolve().parent / "review")).resolve()
+    pregate_json = rdir / "pregate-report.json"
+    if pregate_json.is_file():
+        pre_rep = PregateReport.model_validate(json.loads(pregate_json.read_text(encoding="utf-8")))
+    else:
+        pre_rep = lib.pregate(html_path, review_dir=rdir)
+    report = asyncio.run(
+        lib.review(
+            pregate_report=pre_rep,
+            project_dir=project or html_path.resolve().parent,
+            agent_provider=agent_provider,
+            model=model,
+            review_model=review_model,
+            reasoning_effort=reasoning_effort,
+        )
+    )
+    if json_output:
+        typer.echo(report.model_dump_json(indent=2))
+    else:
+        typer.echo(f"review ({report.review_model}): {len(report.defects)} defect(s)")
+        for d in report.defects:
+            typer.echo(f"  #{d.rank} [{d.severity.upper()}] {d.passage} ({d.frame_ref}): {d.flaw}")
+
+
+@app.command()
+def revise(
+    project: Annotated[Path, typer.Argument(help="Path to the Setpiece project directory.")],
+    deliverable: Annotated[Path, typer.Argument(help="Path to the built HTML deliverable.")],
+    review_json: Annotated[Path | None, typer.Option("--review-json", help="Path to saved ReviewReport JSON.")] = None,
+    form: Annotated[FormKind | None, typer.Option("--form", help="Optional form override.")] = None,
+    target_bytes: Annotated[int | None, typer.Option("--target-bytes", help="Optional target size in bytes.")] = None,
+    agent_provider: Annotated[AgentProvider | None, typer.Option("--agent-provider", help="Agent provider.")] = None,
+    model: Annotated[str | None, typer.Option("--model", help="Model ID as <provider>/<model>.")] = None,
+    review_model: Annotated[
+        str | None, typer.Option("--review-model", help="Optional independent review model.")
+    ] = None,
+    reasoning_effort: Annotated[
+        ReasoningEffort | None, typer.Option("--reasoning-effort", help="Reasoning effort.")
+    ] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Print the report as JSON.")] = False,
+) -> None:
+    """Execute one targeted director polish pass. Model-backed."""
+    if review_json is not None and review_json.is_file():
+        prev_review = ReviewReport.model_validate(json.loads(review_json.read_text(encoding="utf-8")))
+    else:
+        pre_rep = lib.pregate(deliverable, review_dir=project.resolve() / "review", form=form)
+        prev_review = asyncio.run(
+            lib.review(
+                pregate_report=pre_rep,
+                project_dir=project,
+                agent_provider=agent_provider,
+                model=model,
+                review_model=review_model,
+                reasoning_effort=reasoning_effort,
+            )
+        )
+    report = asyncio.run(
+        lib.revise(
+            project_dir=project,
+            deliverable_path=deliverable,
+            previous_review=prev_review,
+            form=form,
+            target_bytes=target_bytes,
+            agent_provider=agent_provider,
+            model=model,
+            review_model=review_model,
+            reasoning_effort=reasoning_effort,
+        )
+    )
+    if json_output:
+        typer.echo(report.model_dump_json(indent=2))
+    else:
+        typer.echo(
+            f"revise: {report.deliverable_path} | remaining={len(report.remaining_defects)} | plateau={report.plateau_detected}"
+        )
+
+
+@app.command()
+def realize(
+    project: Annotated[Path, typer.Argument(help="Path to the Setpiece project directory.")],
+    form: Annotated[FormKind | None, typer.Option("--form", help="cinematic or scroll (required if direct).")] = None,
+    brief: Annotated[str, typer.Option("--brief", help="Topic or creative brief for direct one-shot.")] = "",
+    brief_file: Annotated[Path | None, typer.Option("--brief-file", help="Path to a brief Markdown/text file.")] = None,
+    storyboard: Annotated[
+        Path | None, typer.Option("--storyboard", help="Path to a StoryboardHandoff JSON file.")
+    ] = None,
+    grounding: Annotated[GroundingMode, typer.Option("--grounding", help="factual, hybrid, or creative.")] = "factual",
+    narration: Annotated[bool, typer.Option("--narration", help="Enable Cinematic narration + subtitles.")] = False,
+    output: Annotated[Path | None, typer.Option("--output", help="Output HTML file path.")] = None,
+    target_bytes: Annotated[int | None, typer.Option("--target-bytes", help="Optional target size in bytes.")] = None,
+    max_revisions: Annotated[int, typer.Option("--max-revisions", help="Maximum director polish passes.")] = 1,
+    approved_study: Annotated[
+        bool, typer.Option("--approved-study", help="Mark existing Production Study as human-approved.")
+    ] = False,
+    agent_provider: Annotated[AgentProvider | None, typer.Option("--agent-provider", help="Agent provider.")] = None,
+    model: Annotated[str | None, typer.Option("--model", help="Model ID as <provider>/<model>.")] = None,
+    review_model: Annotated[
+        str | None, typer.Option("--review-model", help="Optional independent review model.")
+    ] = None,
+    reasoning_effort: Annotated[
+        ReasoningEffort | None, typer.Option("--reasoning-effort", help="Reasoning effort.")
+    ] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Print the report as JSON.")] = False,
+) -> None:
+    """Realize a complete self-contained Cinematic or Scroll HTML deliverable. Model-backed."""
+    resolved_brief, loaded_sb = _load_brief_and_storyboard(brief, brief_file, storyboard)
+    report = asyncio.run(
+        lib.realize(
+            project_dir=project,
+            form=form,
+            brief=resolved_brief,
+            storyboard=loaded_sb,
+            grounding=grounding,
+            narration=narration,
+            output_path=output,
+            target_bytes=target_bytes,
+            max_revisions=max_revisions,
+            human_approved_study=approved_study,
+            agent_provider=agent_provider,
+            model=model,
+            review_model=review_model,
+            reasoning_effort=reasoning_effort,
+        )
+    )
+    if json_output:
+        typer.echo(report.model_dump_json(indent=2))
+    else:
+        typer.echo(
+            f"realize [{report.form}] {report.deliverable_path} ({report.bytes:,} bytes, revisions={report.revisions_run}, approval={report.study_approval})"
+        )
 
 
 def main() -> int:

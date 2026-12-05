@@ -46,6 +46,30 @@ CAPABILITIES = (
         model_backed=False,
         skill="capabilities/pregate/skills/skill_pregate.md",
     ),
+    Capability(
+        "plan",
+        "Produce a Gate 0-2 Production Study (fact sheet, art direction, assets.json, seams, playable slice).",
+        model_backed=True,
+        skill="capabilities/plan/skills/skill_plan.md",
+    ),
+    Capability(
+        "realize",
+        "Build a complete self-contained Cinematic or Scroll HTML deliverable from a study or direct brief.",
+        model_backed=True,
+        skill="capabilities/realize/skills/skill_realize.md",
+    ),
+    Capability(
+        "review",
+        "Run an independent multi-lens director vision review returning a ranked concrete defect list.",
+        model_backed=True,
+        skill="capabilities/review/skills/skill_review.md",
+    ),
+    Capability(
+        "revise",
+        "Execute one targeted director polish pass preserving locked assets and detecting plateaus.",
+        model_backed=True,
+        skill="capabilities/revise/skills/skill_revise.md",
+    ),
 )
 
 # Paths relative to the skill directory. Both ship inside the package, so both resolve after installation.

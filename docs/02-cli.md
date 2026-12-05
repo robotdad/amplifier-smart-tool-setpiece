@@ -1,39 +1,43 @@
 # CLI Reference
 
-The CLI is a thin wrapper over the [library](01-library.md): one command per capability, taking the same arguments under the same names, and doing nothing the library does not. 
-What each argument means and what a capability returns or raises is documented there. This page covers only what the CLI adds: the invocation shape, and what reaches stdout, stderr, and the exit code.
+The CLI is a thin wrapper over [setpiece.lib](01-library.md). Results go to stdout (`--json` for structured output), diagnostics to stderr. Exit `0` on success, `1` on named failure, `2` on invalid invocation.
 
-Results go to stdout and diagnostics to stderr. A failure the library can name prints its message and remedy to stderr and exits 1; a bad invocation exits 2.
+## Help and version
 
-`setpiece --version` (or `-V`) prints the distribution name and its installed version.
-
-## Help
-
-```
-setpiece -h                 terse summary for a person: the commands, a line each
-setpiece --help             the tool's skill, written for an agent driving it
-setpiece <command> -h       terse summary of one command: its arguments and defaults
-setpiece <command> --help   that command's skill, written for an agent about to call it
+```bash
+setpiece -V / --version      # print distribution name and installed version
+setpiece -h                  # terse command summary
+setpiece --help              # full Agent Skill
+setpiece <command> -h        # terse option summary for one command
+setpiece <command> --help    # capability skill for one command
 ```
 
-`--help` on the tool prints what `lib.skill()` returns and on a command what `lib.skill("<command>")` returns; the CLI adds nothing of its own.
-
-## setpiece manifest
+## Deterministic commands (no credentials required)
 
 ```bash
 setpiece manifest
+setpiece list-intelligence-models
+setpiece doctor [--json]
+setpiece validate-assets <PROJECT> [--require-complete] [--json]
+setpiece build <PROJECT> [--output PATH] [--form cinematic|scroll] [--target-bytes INT] [--json]
+setpiece pregate <HTML_PATH> [--review-dir PATH] [--form cinematic|scroll] [--fact-sheet PATH] [--target-bytes INT] [--json]
 ```
 
-`lib.load_manifest()`, printed as JSON.
-
-## setpiece list-intelligence-models
+## Model-backed commands
 
 ```bash
-setpiece list-intelligence-models
+setpiece plan <PROJECT> --form cinematic|scroll [--brief TEXT | --brief-file PATH | --storyboard PATH] \
+  [--grounding factual|hybrid|creative] [--narration] [--slice-beats INT] \
+  [--agent-provider amplifier-agent] [--model PROVIDER/MODEL] [--review-model PROVIDER/MODEL] [--reasoning-effort LEVEL] [--json]
+
+setpiece realize <PROJECT> [--form cinematic|scroll] [--brief TEXT | --brief-file PATH | --storyboard PATH] \
+  [--grounding factual|hybrid|creative] [--narration] [--output PATH] [--target-bytes INT] \
+  [--max-revisions INT] [--approved-study] \
+  [--agent-provider amplifier-agent] [--model PROVIDER/MODEL] [--review-model PROVIDER/MODEL] [--reasoning-effort LEVEL] [--json]
+
+setpiece review <HTML_PATH> [--review-dir PATH] [--project PATH] \
+  [--agent-provider amplifier-agent] [--model PROVIDER/MODEL] [--review-model PROVIDER/MODEL] [--reasoning-effort LEVEL] [--json]
+
+setpiece revise <PROJECT> <DELIVERABLE> [--review-json PATH] [--form cinematic|scroll] [--target-bytes INT] \
+  [--agent-provider amplifier-agent] [--model PROVIDER/MODEL] [--review-model PROVIDER/MODEL] [--reasoning-effort LEVEL] [--json]
 ```
-
-`lib.list_intelligence_models()`, printed as JSON.
-
-## Adding a command
-
-Each command gets a section here: the invocation shape with its options and defaults, which library function it calls, and what it prints and exits with. Argument meanings belong in the library reference, not here.
