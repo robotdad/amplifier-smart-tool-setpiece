@@ -10,14 +10,14 @@ Relies on: `docs/00-vision.md` and `contracts/invocation.v1.md`.
 ## Commitments
 
 1. **Gate 0: Verified Fact Sheet (`fact-sheet.md`).**
-   - Every factual claim, date, number, quote, attribution, and caveat (such as disputed priority, pending review, or illustrative labeling) is recorded with its source before writing screen copy.
-   - Hard rule: nothing may appear on screen or in speaker notes that is absent from `fact-sheet.md`. Accusations are attributed; illustrations are labeled as illustrations.
+   - Every factual claim, date, number, quote, attribution, and caveat (such as disputed priority, pending review, or illustrative labeling) is recorded with its source before writing screen copy or narration scripts.
+   - Hard rule: nothing may appear on screen, in narration/subtitles, or in optional presenter notes that is absent from `fact-sheet.md`. Accusations are attributed; illustrations are labeled as illustrations.
 
 2. **Gate 1: Original Art Direction and Metaphor Brief (`treatment.md`).**
    Every Production Study specifies five concrete items before asset creation or coding:
    - **Plain-text argument:** one sentence per beat. If the logic fails as plain text, motion cannot rescue it.
    - **Protagonist object and verbs:** one central physical object or world with enough verbs to enact every beat (for example: etch, reflect, cross, audit, obscure). **Cut rule:** any beat that requires a coded symbol puzzle (needing a decoder key) or an unrelated captioned prop is rewritten or cut here.
-   - **Originality declaration:** explicit opening hook, lighting recipe (motivated directional key light, time of day, contrast floor; no murky emissive voids), visual style language (editorial photography, printmaking, architectural drafting, procedural shaders, or mathematical animation), scale ladder, typography hierarchy, and ending payoff. **Non-cloning rule:** must explicitly verify it is not copying another reference piece's beat sheet or signature visual gags unless freshly motivated and approved.
+   - **Originality and arbitrary style direction:** explicit opening hook, lighting recipe (motivated directional key light, time of day, contrast floor; no murky emissive voids), **project-specific visual style bible** (directing whatever visual style fits the story or caller's intent rather than picking from a closed preset list), scale ladder, typography hierarchy, optional narration/subtitle plan (Cinematic only), and ending payoff. **Non-cloning rule:** must explicitly verify it is not copying another reference piece's beat sheet or signature visual gags unless freshly motivated and approved.
    - **Element and Asset Sheet (`assets.json`):** every recurring object, plate, frame sequence, 3D prop/material, computed dataset, and audio stem assigned to a real production path (`builtin-shader`, `builtin-math`, `generate-plate`, `caller-supplied`, or `optional-gap`).
    - **Seam and Interstitial Storyboard (`seams.md`):** every transition specifies the outgoing anchor, **what is visible at 50% midpoint**, the incoming reading composition, and the transition primitive. **Crossfade rejection rule:** if the 50% midpoint is merely "half of image A blended over half of image B," redesign it or choose an intentional clean cut.
 

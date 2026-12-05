@@ -15,14 +15,14 @@ Relies on: `docs/00-vision.md`, `contracts/invocation.v1.md`, and `contracts/rea
    - **Luminance and NaN sentinel:** measures mean/min/max luminance across every sampled beat/position to catch accidental black frames, NaN reflection mips, or whiteouts immediately.
    - **Camera-projected bounds check (when exposed):** projects 3D text/subject bounding boxes through the live camera to detect clipping or prop occlusion deterministically.
    - **Reverse and jump determinism:** seeks out of order and back to sampled checkpoints; requires PNG mean pixel diff `<= 2/255` (bit-exact `0/255` target for Scroll).
-   - **Interactive and fallback smoke checks:** verifies start-gate dismissal, keyboard controls (`ArrowRight`, `Space`, `ArrowLeft`, `N`, `O`, `M`, `A`), any interactive widgets (such as a split divider), `prefers-reduced-motion: reduce`, `390x844` portrait rendering, and bundle size budget.
+   - **Interactive and fallback smoke checks:** verifies start-gate dismissal, keyboard controls (`ArrowRight`, `Space`, `ArrowLeft`, `O`, `M`, `A`, plus `C` subtitles and `N` presenter notes when enabled), any interactive widgets (such as a split divider), `prefers-reduced-motion: reduce`, `390x844` portrait rendering, and bundle size budget.
 
 2. **Four-lens visual capture suite (retained in `<project>/review/`).**
    `pregate` produces four standardized visual artifacts so reviewers never rely on a single noisy metric:
    - **Desktop full-run contact sheets (`1280x720`, WITH typography visible):** 24-40 evenly spaced frames across the full duration/scroll, including the colophon or closing hold.
    - **Dense transition strips:** 8-10 frames per seam (`0.2 s` step for Cinematic; fine progress step across every interstitial for Scroll) to expose pops, ghosting, near-plane clips, or choppy wipes.
    - **True-aspect mobile portrait sheet (`390x844`):** tiled strictly at native portrait aspect ratio (`260x562` tiles, NEVER stretched into 16:9 tiles) so aspect distortion is never fabricated.
-   - **Interactive UI snapshots (Cinematic):** live start gate, speaker notes drawer (`N`), and scene overview modal (`O`) showing real thumbnails.
+   - **Interactive UI snapshots (Cinematic):** live start gate, scene overview modal (`O`) showing real thumbnails, and subtitle safe-zone / optional presenter-notes overlays when enabled.
 
 3. **Independent director vision review (`setpiece review`).**
    - Uses a fresh, independent reviewer session (separate from the builder's session and prompt) via `Intelligence` (`AgentRequest.images`), optionally on a distinct `<provider>/<model>`.

@@ -30,7 +30,7 @@ Relies on: `docs/00-vision.md` and the Amplifier Smart Tools Specification.
    - pregate         Run GPU-Chromium automated QA (page/WebGL errors, luminance/NaN floor, camera bounds, reverse determinism, size, portrait smoke) and emit contact sheets/strips.
 
    Model-backed (explicitly marked; accept agent_provider, model, reasoning_effort):
-   - study           Produce a Gate 0-2 Production Study (fact sheet, art-direction brief, assets.json, seam storyboard, and playable 2-beat vertical slice).
+   - study (or plan) Produce a Gate 0-2 Production Study (fact sheet, art-direction brief, assets.json, seam storyboard, and playable 2-beat vertical slice).
    - realize         Build the full Cinematic or Scroll deliverable from an approved Production Study (or direct brief when explicitly requested).
    - review          Run an independent multi-lens vision review against craft criteria and an optional baseline cut, returning a structured defect list.
    - revise          Execute one targeted polish pass against a concrete defect list and re-verify.
@@ -42,12 +42,12 @@ Relies on: `docs/00-vision.md` and the Amplifier Smart Tools Specification.
    - Any caller-supplied upstream storyboard or outline (ordered beats, copy, verified facts, visual intent, and supplied media), regardless of what tool produced it.
    Setpiece never mandates a specific upstream storyboarding tool.
 
-5. **Agent provider vs. media/image generation boundary (deliberate design choice).**
-   - **Agent harness (`Intelligence`):** Model-backed capabilities run through `setpiece.intelligence.interface.Intelligence`, never calling an LLM SDK directly. v1 ships `amplifier-agent` as the primary provider, which already routes `<provider>/<model>` across configured LLM providers per run (so directing/coding and independent vision review can use different models or providers within one `amplifier-agent` installation, and vision review uses `AgentRequest.images` natively).
-   - **Raster image generation (`ImageBackend` vs. caller-supplied):** Because an agent harness like `amplifier-agent` does not bundle a universal raster image generator, Setpiece treats raster plates through a strict precedence order:
-     1. **Caller-supplied / locked assets in `assets.json` always win.** Any calling agent, human creator, or external media tool (a host image tool, dedicated illustration/motion tool, local image model, or custom renders) can populate slots before `realize`. Setpiece validates them and never overwrites locked slots.
-     2. **Optional pluggable `ImageBackend` adapter (standalone convenience).** When a slot is marked `generate` and not supplied by the caller, Setpiece may invoke a configured `ImageBackend` (supporting OpenAI, Gemini, or a caller-injected Python callable) if configured.
-     3. **Loud failure with two remedies when neither is available.** If a Scroll piece requires plates that are neither supplied nor backed by a configured `ImageBackend`, Setpiece fails loudly (non-zero CLI exit / `SetpieceError`) naming both options: supply the listed `assets.json` files (e.g. via the calling agent's image tool) OR configure an `ImageBackend` credential/adapter. It never silently substitutes crude placeholder graphics.
+5. **Agent provider vs. media generation boundaries (agreed direction).**
+   - **Agent harness (`Intelligence`):** Model-backed capabilities run through `setpiece.intelligence.interface.Intelligence`, never calling an LLM SDK directly. Setpiece ships with `amplifier-agent` plus `skills/setpiece/SKILL.md`, which already routes `<provider>/<model>` across configured LLM providers per run (so directing/coding and independent vision review can use different models or providers within one installation, and vision review uses `AgentRequest.images` natively).
+   - **Raster image generation and Cinematic narration (`ImageBackend` / `NarrationBackend` + caller-supplied dual path):** Because an agent harness does not bundle universal raster image or speech synthesis tools, Setpiece supports **both** paths with a strict precedence order:
+     1. **Caller-supplied / locked assets in `assets.json` always win.** Any calling agent, human creator, or external media tool (a host image tool, illustration/motion tool, local image model, TTS/voice tool, or recorded audio) can populate slots before `realize`. Setpiece validates them and never overwrites locked slots.
+     2. **Optional pluggable `ImageBackend` and `NarrationBackend` adapters (standalone convenience).** When a slot is marked `generate` and not supplied by the caller, Setpiece invokes a configured adapter (e.g. OpenAI, Gemini, or a caller-injected Python callable) to generate plates or Cinematic narration audio + subtitle timing.
+     3. **Loud failure with two remedies when neither is available.** If a piece requires plates or requested narration that are neither supplied nor backed by a configured adapter, Setpiece fails loudly (non-zero CLI exit / `SetpieceError`) naming both options: supply the listed `assets.json` files OR configure the corresponding backend credential/adapter. It never silently substitutes crude placeholder graphics or drops requested narration without failing.
 
 6. **Workspace hygiene and non-interactive safety.**
    - Setpiece never writes inside its installed package tree and never scatters files in an unrequested working directory.
@@ -63,5 +63,5 @@ Relies on: `docs/00-vision.md` and the Amplifier Smart Tools Specification.
 
 ## Open Choices (to settle before implementation)
 
-- **Image generation mode default:** Keep the dual path above (caller-supplied first + optional built-in `ImageBackend` for standalone use), OR make v1 strictly caller-supplied for raster plates (so Setpiece carries zero image-API SDK dependencies and returns `assets.json` prompts whenever plates are missing)?
+- **CLI verb for the Production Study step:** `plan` vs. `study`.
 - **Per-role model overrides:** Expose an optional `review_model` parameter on `review` / `realize` so callers can explicitly run independent vision review on a different `<provider>/<model>` than the builder.

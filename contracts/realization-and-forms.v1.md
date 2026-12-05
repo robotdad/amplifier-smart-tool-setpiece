@@ -27,22 +27,23 @@ Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contrac
    ```
 
 3. **Zero unrequested persistent chrome.**
-   No top navigation bars, no floating "Read text / Sources" buttons, no persistent marketing headers. Citations and deeper prose live in Speaker Notes (`N`, Cinematic) or a calm normal-flow editorial colophon at the end of the document (Scroll).
+   No top navigation bars, no floating "Read text / Sources" buttons, no persistent marketing headers. Citations and deeper attribution live in a calm normal-flow editorial colophon at the end of the document (Scroll) or in a quiet end-card/optional notes drawer when requested (Cinematic).
 
-### Form A: Cinematic (presenter-controlled interactive 3D/WebGL deck)
+### Form A: Cinematic (presenter- or playback-controlled interactive 3D/WebGL deck)
 
 4. **Modular scene-deck runtime (`createDeck`).**
    - Built as **6-10 self-contained, tightly bounded WebGL2/Three.js scenes** (~90-150 s total autoplay, ~14-22 beats) joined by explicit physical or atmospheric transition primitives, rather than one giant monolithic scene.
    - Each scene owns its own tight camera near/far frustum, motivated directional lighting, atmospheric depth, and unique Three.js shader cache keys (`customProgramCacheKey`) to prevent depth z-fighting and shader collisions.
    - Computed domains (mathematics, data, physics) use real precomputed or live-evaluated values, never decorative fake charts.
 
-5. **Presenter controls and overview.**
-   - Controls: `ArrowRight` / `Space` / Click advance, `ArrowLeft` back, `A` autoplay toggle (manual input immediately yields autoplay), `N` speaker notes drawer, `O` visual scene overview grid rendered from **real live 1-frame WebGL thumbnails**, `M` mute/unmute, `F` fullscreen, `?` keyboard help.
-   - Clean, minimal start gate (required for WebAudio unlock in browsers; automatically bypassed under `?capture=1`).
+5. **Playback, stepping controls, and overview.**
+   - Controls: `ArrowRight` / `Space` / Click advance, `ArrowLeft` back, `A` autoplay toggle (manual input immediately yields autoplay), `O` visual scene overview grid rendered from **real live 1-frame WebGL thumbnails**, `M` mute/unmute, `C` subtitles toggle (when narration is included), `F` fullscreen, `?` keyboard help. Optional `N` presenter notes drawer is included only when a piece is explicitly built for live human presenting.
+   - Clean, minimal start gate (required for WebAudio/narration unlock in browsers; automatically bypassed under `?capture=1`).
 
-6. **Typography and audio discipline.**
+6. **Typography, sound, and optional narration/subtitles.**
    - One crisp geometric display hierarchy placed in reserved negative space (`>= 18 px` desktop sub-lines, `>= 15 px` portrait; max one short headline per beat) plus diegetic text rendered onto 3D surfaces where it inherits scene light.
-   - Tight procedural WebAudio palette (ambience bed, filtered-noise and modal-resonator foley through convolution reverb and compressor, optional domain-driven harmonics, and at least two genuine silences before major turns) OR caller-supplied audio/narration stems from `assets.json`. Never bare oscillator beeps.
+   - Tight procedural WebAudio palette (ambience bed, filtered-noise and modal-resonator foley through convolution reverb and compressor, optional domain-driven harmonics, and at least two genuine silences before major turns) OR caller-supplied sound stems from `assets.json`. Never bare oscillator beeps.
+   - **Optional narration and synchronized subtitles (Cinematic only):** Callers can opt into generated narration (via pluggable `NarrationBackend`) or supply recorded narration/excerpts via `assets.json`. When enabled, voice clips embed cleanly for offline playback, duck the ambience/foley bed underneath speech, and render crisp synchronized subtitles (`C` toggle) in a reserved lower safe zone that never collides with display headlines.
 
 ### Form B: Scroll (reader-controlled scrollytelling essay)
 
