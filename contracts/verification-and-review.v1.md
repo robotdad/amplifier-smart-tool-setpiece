@@ -1,6 +1,6 @@
 # Verification and Independent Review Contract - v1
 
-Status: DRAFT AMENDMENT (pending sign-off; approved baseline: f4709ee)
+Status: Approved (2026-12-04)
 Relies on: `docs/00-vision.md`, `contracts/invocation.v1.md`, and `contracts/realization-and-forms.v1.md`.
 
 **Who relies on this:** People deciding whether a build is ready to view or publish, calling agents gating follow-up work, and polish workers receiving actionable defect lists.

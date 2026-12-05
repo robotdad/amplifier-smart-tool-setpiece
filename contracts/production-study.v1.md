@@ -1,6 +1,6 @@
 # Production Study Contract - v1
 
-Status: DRAFT AMENDMENT (pending sign-off; approved baseline: f4709ee)
+Status: Approved (2026-12-04)
 Relies on: `docs/00-vision.md` and `contracts/invocation.v1.md`.
 
 **Who relies on this:** People steering creative direction, calling agents deciding whether to supply external media, and downstream realization builders.

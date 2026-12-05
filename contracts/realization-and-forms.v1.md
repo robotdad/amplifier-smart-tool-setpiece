@@ -1,6 +1,6 @@
 # Realization and Forms Contract - v1
 
-Status: DRAFT AMENDMENT (pending sign-off; approved baseline: f4709ee)
+Status: Approved (2026-12-04)
 Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contracts/verification-and-review.v1.md`.
 
 **Who relies on this:** Viewers experiencing finished Setpiece outputs in a browser or host Canvas, calling agents embedding or sharing deliverables, and builders implementing the two runtimes.
