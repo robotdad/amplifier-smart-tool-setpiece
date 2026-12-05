@@ -17,7 +17,7 @@ Relies on: `docs/00-vision.md` and `contracts/invocation.v1.md`.
    Every Production Study specifies five concrete items before asset creation or coding:
    - **Plain-text argument:** one sentence per beat. If the logic fails as plain text, motion cannot rescue it.
    - **Protagonist object and verbs:** one central physical object or world with enough verbs to enact every beat (for example: etch, reflect, cross, audit, obscure). **Cut rule:** any beat that requires a coded symbol puzzle (needing a decoder key) or an unrelated captioned prop is rewritten or cut here.
-   - **Originality declaration:** explicit opening hook, lighting recipe (motivated directional key light, time of day, contrast floor; no murky emissive voids), visual style language (referencing rendering craft from `lemo-opuscar`, editorial photography, printmaking, architectural drafting, or Manim geometry), scale ladder, typography hierarchy, and ending payoff. **Non-cloning rule:** must explicitly verify it is not copying a reference's beat sheet or signature gags (such as a hijacked white slide + 1 deg tilt unless freshly motivated and approved).
+   - **Originality declaration:** explicit opening hook, lighting recipe (motivated directional key light, time of day, contrast floor; no murky emissive voids), visual style language (editorial photography, printmaking, architectural drafting, procedural shaders, or mathematical animation), scale ladder, typography hierarchy, and ending payoff. **Non-cloning rule:** must explicitly verify it is not copying another reference piece's beat sheet or signature visual gags unless freshly motivated and approved.
    - **Element and Asset Sheet (`assets.json`):** every recurring object, plate, frame sequence, 3D prop/material, computed dataset, and audio stem assigned to a real production path (`builtin-shader`, `builtin-math`, `generate-plate`, `caller-supplied`, or `optional-gap`).
    - **Seam and Interstitial Storyboard (`seams.md`):** every transition specifies the outgoing anchor, **what is visible at 50% midpoint**, the incoming reading composition, and the transition primitive. **Crossfade rejection rule:** if the 50% midpoint is merely "half of image A blended over half of image B," redesign it or choose an intentional clean cut.
 
@@ -38,7 +38,7 @@ Relies on: `docs/00-vision.md` and `contracts/invocation.v1.md`.
    anchors         Optional vision-extracted normalized [x, y] landmark coordinates for SVG leaders
    ```
 
-   - Any calling agent or external tool (*Stories*, *Unfold*, *Foley*, *Audio*, *Infographic*, Veo, Blender) may populate any slot, set `locked: true`, and run `setpiece validate-assets` before `realize`.
+   - Any calling agent, human creator, or external media tool (image generators, motion/video tools, 3D renderers, or sound/voice tools) may populate any slot, set `locked: true`, and run `setpiece validate-assets` before `realize`.
    - Every generated or supplied plate is inspected visually before entering the vertical slice; plates with synthetic human likenesses, garbled text, or cluttered text zones are rejected and flagged for replacement.
 
 4. **Gate 2: Playable 2-Beat Vertical Slice (`study.html`).**

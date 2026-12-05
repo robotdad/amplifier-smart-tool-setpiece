@@ -3,7 +3,7 @@
 Status: DRAFT (awaiting Marc's sign-off; not an approved contract)
 Relies on: `docs/00-vision.md` and the Amplifier Smart Tools Specification.
 
-**Who relies on this:** People, calling agents, orchestrators (including *Stories* or Unified hosts), and scripts invoking `setpiece.lib` or the `setpiece` CLI.
+**Who relies on this:** People, calling agents, upstream storyboard or media workflows, host applications, and scripts invoking `setpiece.lib` or the `setpiece` CLI.
 
 **The promise:** Setpiece behaves as a standalone library-first Smart Tool whose deterministic checks run with zero credentials, whose model-backed work is explicit and resumable, and whose agent and image-generation boundaries never trap the caller in a single vendor or hidden workaround.
 
@@ -39,13 +39,13 @@ Relies on: `docs/00-vision.md` and the Amplifier Smart Tools Specification.
 4. **Flexible inputs without mandatory gatekeepers.**
    Callers pass data directly to `setpiece.lib` (CLI may read files on disk into that payload):
    - A raw topic, brief, or source bundle (research files, quotes, constraints), OR
-   - An optional upstream storyboard handoff (for example from *Stories*: ordered beats, copy, verified facts, visual intent, and supplied media).
-   Setpiece never requires *Stories* as a gateway.
+   - Any caller-supplied upstream storyboard or outline (ordered beats, copy, verified facts, visual intent, and supplied media), regardless of what tool produced it.
+   Setpiece never mandates a specific upstream storyboarding tool.
 
 5. **Agent provider vs. media/image generation boundary (deliberate design choice).**
    - **Agent harness (`Intelligence`):** Model-backed capabilities run through `setpiece.intelligence.interface.Intelligence`, never calling an LLM SDK directly. v1 ships `amplifier-agent` as the primary provider, which already routes `<provider>/<model>` across configured LLM providers per run (so directing/coding and independent vision review can use different models or providers within one `amplifier-agent` installation, and vision review uses `AgentRequest.images` natively).
    - **Raster image generation (`ImageBackend` vs. caller-supplied):** Because an agent harness like `amplifier-agent` does not bundle a universal raster image generator, Setpiece treats raster plates through a strict precedence order:
-     1. **Caller-supplied / locked assets in `assets.json` always win.** Any calling agent (using its host's `image_generate`, *Infographic*, *Unfold*, local Flux/ComfyUI, or human-supplied art) can populate slots before `realize`. Setpiece validates them and never overwrites locked slots.
+     1. **Caller-supplied / locked assets in `assets.json` always win.** Any calling agent, human creator, or external media tool (a host image tool, dedicated illustration/motion tool, local image model, or custom renders) can populate slots before `realize`. Setpiece validates them and never overwrites locked slots.
      2. **Optional pluggable `ImageBackend` adapter (standalone convenience).** When a slot is marked `generate` and not supplied by the caller, Setpiece may invoke a configured `ImageBackend` (supporting OpenAI, Gemini, or a caller-injected Python callable) if configured.
      3. **Loud failure with two remedies when neither is available.** If a Scroll piece requires plates that are neither supplied nor backed by a configured `ImageBackend`, Setpiece fails loudly (non-zero CLI exit / `SetpieceError`) naming both options: supply the listed `assets.json` files (e.g. via the calling agent's image tool) OR configure an `ImageBackend` credential/adapter. It never silently substitutes crude placeholder graphics.
 
