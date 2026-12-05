@@ -46,4 +46,4 @@ What Setpiece deliberately leaves to other tools, hosts, or the caller:
 - `contracts/invocation.v1.md` (Approved): library/CLI surface (`plan`, `realize`, `review`, `revise`, plus deterministic commands), provider and media-adapter boundaries, optional storyboard handoff schema, workspace layout, and failure semantics.
 - `contracts/production-study.v1.md` (Approved): the Gate 0-2 reviewable checkpoint (`setpiece plan`: grounding/fact sheet, original art direction, Asset Manifest, seam storyboard, and playable vertical slice).
 - `contracts/realization-and-forms.v1.md` (Approved): behavioral and craft promises for Cinematic and Scroll deliverables, optional narration/subtitles, accessibility, and portable HTML packaging.
-- `contracts/verification-and-review.v1.md` (DRAFT): automated GPU-Chromium pre-gate, independent multi-lens vision review, polish loop, and verification boundaries.
+- `contracts/verification-and-review.v1.md` (Approved): automated GPU-Chromium pre-gate, independent multi-lens vision review, polish loop, and verification boundaries.
