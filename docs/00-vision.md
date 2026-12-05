@@ -1,6 +1,6 @@
-# Setpiece Vision (DRAFT)
+# Setpiece Vision
 
-Status: DRAFT (awaiting Marc's sign-off; not an approved contract or implementation commitment)
+Status: Approved (Marc Goodner, 2026-12-04)
 
 Setpiece is an Amplifier Smart Tool that produces self-contained, interactive visual web stories. Given a topic, source material, or an upstream storyboard, it directs and builds a finished HTML experience in the interaction form that best fits the audience: **Cinematic** (presenter- or playback-controlled interactive 3D/WebGL decks) or **Scroll** (reader-controlled scrollytelling essays).
 
@@ -20,8 +20,8 @@ Each goal names an outcome a person or calling agent can check:
 1. **Match the interaction form to the story.** Produce a portable, zero-network single-file HTML deliverable in whichever form serves the audience:
    - **Cinematic:** modular WebGL2/Three.js scenes, live playback/stepping controls, procedural WebAudio, optional generated or supplied narration with synchronized subtitles, and optional presenter notes when built for live delivery.
    - **Scroll:** hybrid WebGL2, negative-space visual plates, shader interstitials, coordinate-locked SVG leaders, and a full reduced-motion reading edition (reading-led, without narration or speaker notes).
-2. **Reviewable Production Study before full build.** Before spending rounds building a full piece, produce a compact, inspectable Production Study (verified fact sheet, original art-direction brief, explicit Asset Manifest, seam storyboard, and a playable 2-beat vertical slice) so creative choices can be steered while changes are cheap.
-3. **Open input and asset pipeline.** Accept a raw brief, source material, or any caller-supplied storyboard/outline regardless of how it was authored, and expose an explicit Asset Manifest so the calling agent, a human creator, or any external media tool (image generators, motion/video tools, 3D renderers, or sound/voice tools) can supply or lock any asset without Setpiece overwriting it, while also supporting optional built-in media adapters for standalone runs.
+2. **Reviewable Production Study before full build (`setpiece plan`).** Before spending rounds building a full piece, produce a compact, inspectable Production Study (verified fact sheet, original art-direction brief, explicit Asset Manifest, seam storyboard, and a playable 2-beat vertical slice) so creative choices can be steered while changes are cheap.
+3. **Open input and asset pipeline.** Accept a raw brief, source material, or any caller-supplied storyboard/outline (through a clean, tool-agnostic JSON/directory handoff schema) regardless of how it was authored, and expose an explicit Asset Manifest so the calling agent, a human creator, or any external media tool (image generators, motion/video tools, 3D renderers, or sound/voice tools) can supply or lock any asset without Setpiece overwriting it, while also supporting optional built-in media adapters for standalone runs.
 4. **Honest, pixel-grounded verification.** Never declare a build finished from code checks or a builder's self-report. Every deliverable passes a free automated GPU-Chromium pre-gate and an independent multi-lens vision review (desktop with type, dense seam strips, true-aspect portrait, and regression against the last human-preferred cut), while honestly disclosing what still needs human eyes or ears (such as audio mix balance, voice pacing, and live scroll feel).
 
 ## Non-Goals
@@ -41,14 +41,9 @@ What Setpiece deliberately leaves to other tools, hosts, or the caller:
 - **Intelligence behind an interface.** Agent turns run through `setpiece.intelligence` using `amplifier-agent` (plus a shipped Agent Skill), and raster/narration generation stays behind clean pluggable adapters that always defer to caller-supplied assets.
 - **Truthful sourcing.** Claims on screen, in subtitles/narration, and in optional presenter notes come strictly from the verified fact sheet; caveats and attributions stay visible, and real people are never depicted as synthetic likenesses.
 
-## Contracts (DRAFT)
+## Contracts (DRAFT - pending sign-off)
 
-- `contracts/invocation.v1.md`: library/CLI surface, deterministic vs. model-backed paths, provider and media-adapter boundaries, workspace layout, and failure semantics.
-- `contracts/production-study.v1.md`: the Gate 0-2 reviewable checkpoint (fact sheet, original art direction, Asset Manifest, seam storyboard, and playable 2-beat vertical slice).
+- `contracts/invocation.v1.md`: library/CLI surface (`plan`, `realize`, `review`, `revise`, plus deterministic commands), provider and media-adapter boundaries, optional storyboard handoff schema, workspace layout, and failure semantics.
+- `contracts/production-study.v1.md`: the Gate 0-2 reviewable checkpoint (`setpiece plan`: fact sheet, original art direction, Asset Manifest, seam storyboard, and playable 2-beat vertical slice).
 - `contracts/realization-and-forms.v1.md`: behavioral and craft promises for Cinematic and Scroll deliverables, optional narration/subtitles, accessibility, and portable HTML packaging.
 - `contracts/verification-and-review.v1.md`: automated GPU-Chromium pre-gate, independent multi-lens vision review, polish loop, and verification boundaries.
-
-## Open Decisions
-
-1. **Optional storyboard handoff schema:** Define a clean, tool-agnostic JSON/directory schema for callers who want to pass an upstream storyboard into Setpiece's planning step (the Production Study command) without coupling Setpiece to any specific authoring tool.
-2. **CLI verb for the Production Study step:** Decide between `setpiece plan` (immediately legible) vs. `setpiece study` (mirrors "Production Study").

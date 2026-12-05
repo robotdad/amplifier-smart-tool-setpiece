@@ -30,7 +30,7 @@ Relies on: `docs/00-vision.md` and the Amplifier Smart Tools Specification.
    - pregate         Run GPU-Chromium automated QA (page/WebGL errors, luminance/NaN floor, camera bounds, reverse determinism, size, portrait smoke) and emit contact sheets/strips.
 
    Model-backed (explicitly marked; accept agent_provider, model, reasoning_effort):
-   - study (or plan) Produce a Gate 0-2 Production Study (fact sheet, art-direction brief, assets.json, seam storyboard, and playable 2-beat vertical slice).
+   - plan            Produce a Gate 0-2 Production Study (fact sheet, art-direction brief, assets.json, seam storyboard, and playable 2-beat vertical slice).
    - realize         Build the full Cinematic or Scroll deliverable from an approved Production Study (or direct brief when explicitly requested).
    - review          Run an independent multi-lens vision review against craft criteria and an optional baseline cut, returning a structured defect list.
    - revise          Execute one targeted polish pass against a concrete defect list and re-verify.
@@ -39,7 +39,7 @@ Relies on: `docs/00-vision.md` and the Amplifier Smart Tools Specification.
 4. **Flexible inputs without mandatory gatekeepers.**
    Callers pass data directly to `setpiece.lib` (CLI may read files on disk into that payload):
    - A raw topic, brief, or source bundle (research files, quotes, constraints), OR
-   - Any caller-supplied upstream storyboard or outline (ordered beats, copy, verified facts, visual intent, and supplied media), regardless of what tool produced it.
+   - Any caller-supplied upstream storyboard or outline via a clean, tool-agnostic JSON/directory handoff schema (ordered beats, copy, verified facts/citations, visual intent, and supplied media), regardless of what tool produced it.
    Setpiece never mandates a specific upstream storyboarding tool.
 
 5. **Agent provider vs. media generation boundaries (agreed direction).**
@@ -57,11 +57,11 @@ Relies on: `docs/00-vision.md` and the Amplifier Smart Tools Specification.
 ## Check
 
 - Run `setpiece manifest`, `setpiece doctor`, `setpiece validate-assets`, `setpiece build`, and `setpiece pregate` in an environment with all LLM and image API keys unset: every deterministic command loads and executes cleanly.
-- Invoke `setpiece study` with no configured provider: fails non-zero with a concrete remedy naming the missing credential or provider configuration.
-- Invoke `setpiece realize` on a Scroll study with unfilled image slots and no `ImageBackend`: fails loudly naming both the caller-supplied `assets.json` path and `ImageBackend` configuration, writing no degraded placeholder deliverable.
+- Invoke `setpiece plan` with no configured provider: fails non-zero with a concrete remedy naming the missing credential or provider configuration.
+- Invoke `setpiece realize` on a Scroll plan with unfilled image slots and no `ImageBackend`: fails loudly naming both the caller-supplied `assets.json` path and `ImageBackend` configuration, writing no degraded placeholder deliverable.
 - Run the Smart Tools conformance kit against an installed package outside the source checkout: all current rules pass.
 
-## Open Choices (to settle before implementation)
+## Left Open
 
-- **CLI verb for the Production Study step:** `plan` vs. `study`.
-- **Per-role model overrides:** Expose an optional `review_model` parameter on `review` / `realize` so callers can explicitly run independent vision review on a different `<provider>/<model>` than the builder.
+- **Per-role model overrides:** `review` and `realize` may expose an optional `review_model` parameter so callers can run independent vision review on a different `<provider>/<model>` than the builder.
+- **Exact storyboard handoff field extensions:** additional optional metadata keys in the tool-agnostic storyboard JSON beyond ordered beats, copy, verified facts, visual intent, and media references.

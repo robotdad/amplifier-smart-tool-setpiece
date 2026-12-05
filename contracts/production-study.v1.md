@@ -45,10 +45,10 @@ Relies on: `docs/00-vision.md` and `contracts/invocation.v1.md`.
    - A Production Study is not just Markdown prose. It packages a **reviewable standalone HTML bundle (`study.html`)** containing:
      1. A concise summary of the visual bible, protagonist verbs, Asset Manifest status (including any explicit gaps), and seam storyboard.
      2. A **real, playable 2-beat vertical slice** (two adjacent hero beats plus the live seam/interstitial between them) built with the real target engine, real lighting/shaders, real typography, real controls/reversibility, and initial audio cue (for Cinematic).
-   - The vertical slice passes automated pre-gate checks and side-by-side vision review before `study` reports ready.
+   - The vertical slice passes automated pre-gate checks and side-by-side vision review before `plan` reports ready.
 
 5. **Explicit approval boundary before full realization.**
-   - `study` stops cleanly after delivering the Production Study and names the concrete next step (`setpiece realize` once the human/caller approves or adjusts direction and fills any desired external asset slots).
+   - `plan` stops cleanly after delivering the Production Study and names the concrete next step (`setpiece realize` once the human/caller approves or adjusts direction and fills any desired external asset slots).
    - Choosing a simpler passage or dropping a weak beat during the Production Study is recorded as a successful production decision, not a failure.
 
 ## Check
