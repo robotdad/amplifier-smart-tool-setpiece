@@ -22,6 +22,30 @@ CAPABILITIES = (
         model_backed=False,
         skill="capabilities/intelligence_models/skills/skill_list_intelligence_models.md",
     ),
+    Capability(
+        "doctor",
+        "Check local prerequisites (Node, esbuild, Playwright, Pillow, ffmpeg, amplifier-agent).",
+        model_backed=False,
+        skill="capabilities/doctor/skills/skill_doctor.md",
+    ),
+    Capability(
+        "validate-assets",
+        "Validate a project's assets.json manifest, files, hashes, anchors, and image integrity.",
+        model_backed=False,
+        skill="capabilities/assets/skills/skill_validate_assets.md",
+    ),
+    Capability(
+        "build",
+        "Bundle a project's modular src/ into a self-contained single-file offline HTML deliverable.",
+        model_backed=False,
+        skill="capabilities/build/skills/skill_build.md",
+    ),
+    Capability(
+        "pregate",
+        "Run deterministic GPU-Chromium QA checks and generate multi-lens review contact sheets.",
+        model_backed=False,
+        skill="capabilities/pregate/skills/skill_pregate.md",
+    ),
 )
 
 # Paths relative to the skill directory. Both ship inside the package, so both resolve after installation.

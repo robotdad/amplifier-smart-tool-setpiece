@@ -2241,7 +2241,9 @@ version = "0.1.0"
 source = { editable = "." }
 default-groups = "all"
 dependencies = [
+    { name = "httpx" },
     { name = "jsonschema" },
+    { name = "pillow" },
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "typer" },
@@ -2267,7 +2269,9 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "amplifier-agent", marker = "extra == 'amplifier-agent'", git = "https://github.com/microsoft/amplifier-agent?subdirectory=packages%2Fpython" },
+    { name = "httpx", specifier = ">=0.29.0,<0.30.0" },
     { name = "jsonschema", specifier = ">=4.26.0,<5.0.0" },
+    { name = "pillow", specifier = ">=13.0.0,<14.0.0" },
     { name = "pydantic", specifier = ">=2.13,<3.0" },
     { name = "pyyaml", specifier = ">=6.0.3,<7.0.0" },
     { name = "setpiece", extras = ["amplifier-agent"], marker = "extra == 'all'" },

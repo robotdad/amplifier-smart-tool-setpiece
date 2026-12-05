@@ -5,7 +5,9 @@ description = "Produces self-contained interactive Cinematic presentations and S
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "httpx>=0.29.0,<0.30.0",
     "jsonschema>=4.26.0,<5.0.0",
+    "pillow>=13.0.0,<14.0.0",
     "pydantic>=2.13,<3.0",
     "pyyaml>=6.0.3,<7.0.0",
     "typer>=0.29.1,<1.0.0",
