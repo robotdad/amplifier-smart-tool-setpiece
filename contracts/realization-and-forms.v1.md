@@ -1,6 +1,6 @@
 # Realization and Forms Contract - v1 (DRAFT)
 
-Status: DRAFT (awaiting Marc's sign-off; not an approved contract)
+Status: DRAFT (not an approved contract)
 Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contracts/verification-and-review.v1.md`.
 
 **Who relies on this:** Viewers experiencing finished Setpiece outputs in a browser or host Canvas, calling agents embedding or sharing deliverables, and builders implementing the two runtimes.

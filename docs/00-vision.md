@@ -1,6 +1,6 @@
 # Setpiece Vision
 
-Status: Approved (Marc Goodner, 2026-12-04)
+Status: Approved (2026-12-04)
 
 Setpiece is an Amplifier Smart Tool that produces self-contained, interactive visual web stories. Given a topic, source material, or an upstream storyboard, it directs and builds a finished HTML experience in the interaction form that best fits the audience: **Cinematic** (presenter- or playback-controlled interactive 3D/WebGL decks) or **Scroll** (reader-controlled scrollytelling essays).
 

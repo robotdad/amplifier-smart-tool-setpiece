@@ -1,6 +1,6 @@
 # Production Study Contract - v1 (DRAFT)
 
-Status: DRAFT (awaiting Marc's sign-off; not an approved contract)
+Status: DRAFT (not an approved contract)
 Relies on: `docs/00-vision.md` and `contracts/invocation.v1.md`.
 
 **Who relies on this:** People steering creative direction, calling agents deciding whether to supply external media, and downstream realization builders.

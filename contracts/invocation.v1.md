@@ -1,6 +1,6 @@
 # Invocation and Provider Boundary Contract - v1 (DRAFT)
 
-Status: DRAFT (awaiting Marc's sign-off; not an approved contract)
+Status: DRAFT (not an approved contract)
 Relies on: `docs/00-vision.md` and the Amplifier Smart Tools Specification.
 
 **Who relies on this:** People, calling agents, upstream storyboard or media workflows, host applications, and scripts invoking `setpiece.lib` or the `setpiece` CLI.
