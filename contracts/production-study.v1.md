@@ -30,7 +30,7 @@ Relies on: `docs/00-vision.md` and `contracts/invocation.v1.md`.
    kind            plate | frame_sequence | mesh_texture | data_module | audio_clip | narration_clip
    role            Exact narrative beat and visual job
    spec            Dimensions, aspect ratio, palette/lighting notes, required negative-space zone,
-                   seam handles (for sequences), and strict no-likeness constraint (for real people)
+                   seam handles (for sequences), and any project-specific art-direction rules
    prompt          Ready-to-use generation/edit prompt or narration text (for generated slots)
    status          planned | supplied | generated | verified | missing_optional
    locked          boolean (true prevents Setpiece from overwriting or regenerating the slot)
@@ -40,7 +40,7 @@ Relies on: `docs/00-vision.md` and `contracts/invocation.v1.md`.
    ```
 
    - Any calling agent, human creator, or external media tool (image generators, motion/video tools, 3D renderers, or sound/voice tools) may populate any slot, set `locked: true`, and run `setpiece validate-assets` before `plan` resume or `realize`.
-   - Every generated or supplied plate is inspected visually before entering the vertical slice; plates with unintended synthetic human likenesses, garbled text, or cluttered text zones are rejected and flagged for replacement.
+   - Every generated or supplied plate is inspected visually before entering the vertical slice; plates that break the visual bible, contain garbled text, or clutter required negative-space text zones are rejected and flagged for replacement.
 
 4. **Gate 2: Playable Vertical Slice (`study.html`) and caller asset handoff.**
    - A Production Study is not just Markdown prose. It packages a **reviewable standalone HTML bundle (`study.html`)** containing:

@@ -1,6 +1,6 @@
-# Realization and Forms Contract - v1 (DRAFT)
+# Realization and Forms Contract - v1
 
-Status: DRAFT (not an approved contract)
+Status: Approved (2026-12-04)
 Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contracts/verification-and-review.v1.md`.
 
 **Who relies on this:** Viewers experiencing finished Setpiece outputs in a browser or host Canvas, calling agents embedding or sharing deliverables, and builders implementing the two runtimes.
@@ -9,12 +9,12 @@ Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contrac
 
 ## Commitments
 
-### Shared across both forms
+### Shared across forms
 
 1. **Portable single-file HTML delivery.**
-   - `setpiece build` produces one self-contained HTML file (bundled from modular `src/` via esbuild) that runs with **zero external network requests** at runtime (fonts, scripts, shaders, WebP plates, and data modules embedded).
-   - Practical size budgets so deliverables open crisply in host Canvas viewers and browsers: target `<= 4 MB` for Cinematic decks and `<= 7.5 MB` for Scroll essays (larger only when explicitly authorized by the caller, e.g. high-frame-count video sequences).
-   - No synthetic likenesses of real people. All quoted text, dates, attributions, and caveats match `fact-sheet.md` verbatim.
+   - `setpiece build` produces one self-contained HTML file (bundled from modular `src/` via esbuild) that runs with **zero external network requests** at runtime (fonts, scripts, shaders, media plates, audio clips, and data modules embedded).
+   - Bundle size follows the content rather than arbitrary hardcoded caps. Setpiece uses sensible compression (such as WebP plates and compressed audio) to stay lean, reports the final file size honestly, and honors an optional caller-supplied size target when targeting a specific host viewer limit.
+   - When a project makes factual claims (`fact-sheet.md` present in factual or hybrid mode), quoted text, dates, attributions, and caveats match it verbatim. Purely creative pieces impose no fact-sheet constraints or disclaimers.
 
 2. **Deterministic pure-function rendering and capture hooks.**
    Every deliverable renders deterministically from a single timeline/progress coordinate (seeded noise, zero hidden frame-to-frame drift) and exposes:
@@ -27,12 +27,12 @@ Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contrac
    ```
 
 3. **Zero unrequested persistent chrome.**
-   No top navigation bars, no floating "Read text / Sources" buttons, no persistent marketing headers. Citations and deeper attribution live in a calm normal-flow editorial colophon at the end of the document (Scroll) or in a quiet end-card/optional notes drawer when requested (Cinematic).
+   No top navigation bars, no floating "Read text / Sources" buttons, no persistent marketing headers. When citations or attribution are present, they live in a calm normal-flow editorial colophon at the end of the document (Scroll) or in a quiet end-card/optional notes drawer when requested (Cinematic).
 
 ### Form A: Cinematic (presenter- or playback-controlled interactive 3D/WebGL deck)
 
 4. **Modular scene-deck runtime (`createDeck`).**
-   - Built as **6-10 self-contained, tightly bounded WebGL2/Three.js scenes** (~90-150 s total autoplay, ~14-22 beats) joined by explicit physical or atmospheric transition primitives, rather than one giant monolithic scene.
+   - Built as self-contained, tightly bounded WebGL2/Three.js scenes joined by explicit physical or atmospheric transition primitives, rather than one giant monolithic world. Scene count, beat count, and total runtime are dictated by the story and content.
    - Each scene owns its own tight camera near/far frustum, motivated directional lighting, atmospheric depth, and unique Three.js shader cache keys (`customProgramCacheKey`) to prevent depth z-fighting and shader collisions.
    - Computed domains (mathematics, data, physics) use real precomputed or live-evaluated values, never decorative fake charts.
 
@@ -41,26 +41,30 @@ Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contrac
    - Clean, minimal start gate (required for WebAudio/narration unlock in browsers; automatically bypassed under `?capture=1`).
 
 6. **Typography, sound, and optional narration/subtitles.**
-   - One crisp geometric display hierarchy placed in reserved negative space (`>= 18 px` desktop sub-lines, `>= 15 px` portrait; max one short headline per beat) plus diegetic text rendered onto 3D surfaces where it inherits scene light.
-   - Tight procedural WebAudio palette (ambience bed, filtered-noise and modal-resonator foley through convolution reverb and compressor, optional domain-driven harmonics, and at least two genuine silences before major turns) OR caller-supplied sound stems from `assets.json`. Never bare oscillator beeps.
-   - **Optional narration and synchronized subtitles (Cinematic only):** Callers can opt into generated narration (via pluggable `NarrationBackend`) or supply recorded narration/excerpts via `assets.json`. When enabled, voice clips embed cleanly for offline playback, duck the ambience/foley bed underneath speech, and render crisp synchronized subtitles (`C` toggle) in a reserved lower safe zone that never collides with display headlines.
+   - One crisp display hierarchy placed in reserved negative space (`>= 18 px` desktop sub-lines, `>= 15 px` portrait; max one short headline per beat) plus diegetic text rendered onto 3D surfaces where it inherits scene light.
+   - Tight procedural WebAudio palette (ambience bed, filtered-noise and modal-resonator foley through convolution reverb and compressor, optional domain-driven harmonics, and deliberate silences before major turns) OR caller-supplied sound stems from `assets.json`. Never bare oscillator beeps.
+   - **Optional narration and synchronized subtitles (Cinematic only):** Callers can opt into generated narration (via pluggable `NarrationBackend`) or supply recorded narration/excerpts via `assets.json`. When enabled:
+     - Voice clips embed cleanly for offline playback and duck the ambience/foley bed underneath speech.
+     - **Subtitles default ON** (`C` toggles) in a reserved lower safe zone that never collides with display headlines.
+     - **Autoplay paces each beat to its narration clip's completion** (plus a brief settling hold), and **manual `ArrowRight`/`ArrowLeft` immediately jumps both scene and voice** cleanly without overlapping audio.
 
 ### Form B: Scroll (reader-controlled scrollytelling essay)
 
 7. **3-layer hybrid WebGL2 + DOM/SVG runtime.**
-   - **Layer 1 (Hero plates / media):** 5-7 unified-bible plates (~1600 px WebP) with negative space composed upstream so typography **never** sits on muddy dark scrim boxes. Supports caller-supplied or generated scrubbable WebP frame sequences (extracted via `ffmpeg` with seam handles), master-plate + phase-correlated differenced edit layers, nested re-photographed crops, and dual-input diagram restyles when a passage needs in-plate change.
-   - **Layer 2 (Continuous GPU motion and shader interstitials):** Code-driven WebGL2 shader interstitials tailored to the visual world (such as vertical chromatic pixel-smear with peak-gated horizontal blur, diagonal architectural wedge + crisp AM halftone portal revealing the incoming plate, cosine-eased louvers without backface mirroring, or luminance-front-loaded binary halftone dissolves) plus optional live 3D WebGL hero object interludes. Never generic crossfades or one repeated wipe across the whole piece.
-   - **Layer 3 (Live DOM/SVG interface layer):** Exact JS-to-GLSL coordinate lock (`plateToViewport()` mirroring `coverUv()`), vision-extracted landmark coordinates driving animated SVG hairline leader lines (with horizontal text-clearance stubs and registration markers), subtle architectural grid hairlines, minimal wordmark, single unique chapter-numbering track, adaptive ink polarity, and a clean exit veil transitioning into a calm normal-flow editorial colophon.
+   - **Layer 1 (Hero plates / media):** Unified-bible plates (sized/compressed sensibly, e.g. WebP) in whatever count the story needs, with quiet negative space composed upstream so typography **never** falls back on muddy dark scrim boxes. Supports caller-supplied or generated scrubbable WebP frame sequences (extracted via `ffmpeg` with seam handles), master-plate + phase-correlated differenced edit layers, nested re-photographed crops, and dual-input diagram restyles when a passage needs in-plate change.
+   - **Layer 2 (Continuous GPU motion and shader interstitials):** Code-driven WebGL2 shader interstitials tailored to the visual world (for example: vertical chromatic pixel-smear with peak-gated horizontal blur, diagonal wedge + crisp AM halftone portal revealing the incoming plate, cosine-eased louvers without backface mirroring, or luminance-front-loaded binary halftone dissolves) plus optional live 3D WebGL hero object interludes. Never generic crossfades or one repeated wipe across the whole piece.
+   - **Layer 3 (Live DOM/SVG interface toolkit):** Live DOM typography with adaptive ink polarity, exact JS-to-GLSL coordinate lock (`plateToViewport()` mirroring `coverUv()`) whenever anchored overlays are used, and optional editorial toolkit elements chosen to fit the piece's art direction (such as animated SVG hairline leader lines locked to landmark coordinates, subtle grid hairlines, a minimal wordmark, single-track chapter markers, and a calm normal-flow colophon when citations are present) rather than forcing one fixed editorial chrome onto every Scroll piece.
 
 8. **Reversibility, mobile art direction, and reduced motion.**
    - Forward, backward, and jump scrolling produce bit-identical frames at any coordinate (`window.__seek(u)`). Keyboard scrolling (`Arrow`, `Page`, `Space`, `Home`, `End`) works alongside wheel and touch.
-   - Mobile portrait (`390x844`) uses per-plate focal-point reframing (`focalX`, `focalY`, `zoom`, `panY`), optional soft top/bottom light veils, and longer piecewise pacing so subjects are never cropped away or covered by copy.
-   - `prefers-reduced-motion: reduce` switches cleanly to a complete stacked editorial reading edition carrying the full narrative, plates, and colophon in normal document flow.
+   - Mobile portrait (`390x844`) uses per-plate focal-point reframing (`focalX`, `focalY`, `zoom`, `panY`), optional soft top/bottom light veils, and piecewise pacing so subjects are never cropped away or covered by copy.
+   - `prefers-reduced-motion: reduce` switches cleanly to a complete stacked reading edition carrying the full narrative and imagery in normal document flow.
 
 ## Check
 
 - Open a finished Cinematic or Scroll HTML file offline (`file://` or zero-network browser context): zero external requests, zero console/WebGL errors, all controls/scrolling responsive.
 - Seek forward, jump to the end, and seek back to the midpoint: PNG frames match within `<= 2/255` (bit-identical for Scroll).
+- On a narrated Cinematic piece: verify subtitles default ON, `C` toggles them, autoplay waits for narration completion, and rapid `ArrowRight`/`ArrowLeft` stepping produces zero overlapping audio tracks.
 - Toggle `prefers-reduced-motion: reduce` on a Scroll deliverable: sticky scroll runway hides and the complete readable edition displays cleanly.
 - Open in a `390x844` mobile viewport: hero subjects remain visible and headlines/body copy stay legible without edge clipping.
 

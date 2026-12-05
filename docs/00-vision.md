@@ -39,11 +39,11 @@ What Setpiece deliberately leaves to other tools, hosts, or the caller:
 - **The library is the tool.** Every capability lives in `setpiece.lib`; the CLI and any optional surface are thin wrappers over it.
 - **Deterministic paths need no credentials.** Inspection, asset validation, bundling, GPU capture, and automated pre-gates run locally without any model provider configured.
 - **Intelligence behind an interface.** Agent turns run through `setpiece.intelligence` using `amplifier-agent` (plus a shipped Agent Skill), and raster/narration generation stays behind clean pluggable adapters that always defer to caller-supplied assets.
-- **Truthful sourcing.** Claims on screen, in subtitles/narration, and in optional presenter notes come strictly from the verified fact sheet; caveats and attributions stay visible, and real people are never depicted as synthetic likenesses.
+- **Truthful sourcing when factual.** When a piece makes factual claims, quotes, dates, attributions, and caveats match its verified fact sheet; purely creative pieces carry no artificial disclaimers.
 
 ## Contracts
 
 - `contracts/invocation.v1.md` (Approved): library/CLI surface (`plan`, `realize`, `review`, `revise`, plus deterministic commands), provider and media-adapter boundaries, optional storyboard handoff schema, workspace layout, and failure semantics.
 - `contracts/production-study.v1.md` (Approved): the Gate 0-2 reviewable checkpoint (`setpiece plan`: grounding/fact sheet, original art direction, Asset Manifest, seam storyboard, and playable vertical slice).
-- `contracts/realization-and-forms.v1.md` (DRAFT): behavioral and craft promises for Cinematic and Scroll deliverables, optional narration/subtitles, accessibility, and portable HTML packaging.
+- `contracts/realization-and-forms.v1.md` (Approved): behavioral and craft promises for Cinematic and Scroll deliverables, optional narration/subtitles, accessibility, and portable HTML packaging.
 - `contracts/verification-and-review.v1.md` (DRAFT): automated GPU-Chromium pre-gate, independent multi-lens vision review, polish loop, and verification boundaries.
