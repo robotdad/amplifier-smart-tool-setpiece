@@ -99,11 +99,21 @@ def _build_review_prompt(
     text_issue_lines = "\n".join(f"  - [{ti.code}] @ {ti.coord}: {ti.message}" for ti in pregate.text_issues[:12])
     text_issues_block = f"\nAUTOMATED TEXT ISSUES:\n{text_issue_lines}\n" if text_issue_lines else ""
 
+    is_study_slice = Path(pregate.html_path).name == "study.html"
+    scope_clause = (
+        "\nSCOPE NOTICE: This artifact is a Gate 2 Production Study vertical slice (`study.html`), NOT the full piece. "
+        "Judge ONLY the beats and seam(s) actually included in this vertical slice. Do NOT file critical or major defects "
+        "merely because other planned chapters or codas from `treatment.md` are deferred to `setpiece realize`.\n"
+        if is_study_slice
+        else ""
+    )
+
     image_index = "\n".join(f"  Image {i + 1}: {p.name}" for i, p in enumerate(image_paths))
     return f"""You are an independent, demanding film & creative director reviewing a Setpiece ({pregate.form}) build.
 You did NOT build this piece. Do NOT invent numeric scores (no 1-10) and do NOT issue a pass/fail score gate.
 Output ONLY concrete, ranked defects (literal observation FIRST, then flaw, then concrete recommended fix), plus strengths,
 a qualitative story-from-pictures summary from the text-hidden (?notext=1) sheet, and any structural limits.
+{scope_clause}
 
 IMAGES ATTACHED:
 {image_index}

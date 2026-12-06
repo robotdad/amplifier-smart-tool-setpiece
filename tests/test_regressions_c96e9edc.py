@@ -348,3 +348,55 @@ async def test_gemini_image_backend_retries_once_on_empty_inline_bytes(
 
     assert len(calls) == 2
     assert out.is_file()
+
+
+def test_pregate_normalizes_seams_using_id_or_midpoint_without_crashing(tmp_path: Path) -> None:
+    """Trial B regression: window.__seams entries using `id` instead of `name` must not crash pregate.mjs."""
+    html = tmp_path / "study.html"
+    html.write_text(
+        """<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body { margin: 0; background: #f5f1e8; color: #181c22; min-height: 240vh; }
+.stage { position: fixed; inset: 0; padding: 40px; }
+@media (prefers-reduced-motion: reduce) { .stage { position: static; } }
+</style></head>
+<body>
+<div class="stage">
+  <div id="art" style="width:160px;height:160px;background:#177370;border-radius:12px;"></div>
+  <h1>The model is not the whole service - seam normalization check.</h1>
+  <button type="button">Preview motion</button>
+</div>
+<script>
+const art = document.getElementById('art');
+window.__seams = [{ id: 'seam-03-to-04', start: 0.35, end: 0.65 }, { label: 'seam/mid', at: 0.75 }];
+window.__seek = (u) => { art.style.transform = `translateX(${Math.round(u * 80)}px)`; };
+window.__settle = () => {};
+window.__textAt = () => [{ text: 'The model is not the whole service', x: 40, y: 220, width: 320, height: 32, kind: 'h1' }];
+window.__ready = true;
+</script></body></html>""",
+        encoding="utf-8",
+    )
+    rep = lib.pregate(html, review_dir=tmp_path / "rev_seams", form="scroll")
+    assert rep.ok is True
+    assert len(rep.artifacts.transition_strips) == 2
+
+
+def test_review_prompt_includes_vertical_slice_scope_notice_for_study_html(tmp_path: Path) -> None:
+    """Trial A regression: study.html reviews must scope critiques to the vertical slice, not deferred full-essay beats."""
+    from setpiece.capabilities.review.review import _build_review_prompt
+    from setpiece.schemas import DeterminismCheck, PortraitCheck, PregateArtifacts, PregateReport
+
+    study_rep = PregateReport(
+        ok=True,
+        html_path=str(tmp_path / "study.html"),
+        form="scroll",
+        bytes=1024,
+        determinism=DeterminismCheck(
+            passed=True, checkpoints_tested=3, worst_mean_diff=0.0, worst_max_diff=0.0, exact_hash_matches=3
+        ),
+        portrait=PortraitCheck(passed=True, frame_count=8, tile_aspect_ratio=0.4626, aspect_within_tolerance=True),
+        artifacts=PregateArtifacts(review_dir=str(tmp_path)),
+    )
+    prompt = _build_review_prompt(study_rep, "# Treatment", "# Grounding\n\nmode: creative", [], [])
+    assert "Gate 2 Production Study vertical slice" in prompt
+    assert "deferred to `setpiece realize`" in prompt

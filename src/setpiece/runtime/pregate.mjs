@@ -225,19 +225,41 @@ async function main() {
     result.motionFrames.push({ label: fname, coord, path: fpath });
   }
 
-  // Dense transition strips (use window.__seams if exposed, else 2 representative seam windows)
-  const seamWindows =
-    detected.seamCoords && detected.seamCoords.length
-      ? detected.seamCoords.slice(0, 6)
-      : form === 'cinematic'
-        ? [
-            { name: 'seam-early', start: Math.max(0, (detected.duration || 60) * 0.12 - 0.8), end: Math.min(detected.duration || 60, (detected.duration || 60) * 0.12 + 0.8) },
-            { name: 'seam-mid', start: Math.max(0, (detected.duration || 60) * 0.5 - 0.8), end: Math.min(detected.duration || 60, (detected.duration || 60) * 0.5 + 0.8) },
-          ]
-        : [
-            { name: 'seam-early', start: 0.14, end: 0.24 },
-            { name: 'seam-mid', start: 0.48, end: 0.58 },
-          ];
+  // Dense transition strips (use window.__seams if exposed, normalizing id/name/label & range defensively)
+  const fallbackSeams =
+    form === 'cinematic'
+      ? [
+          { name: 'seam-early', start: Math.max(0, (detected.duration || 60) * 0.12 - 0.8), end: Math.min(detected.duration || 60, (detected.duration || 60) * 0.12 + 0.8) },
+          { name: 'seam-mid', start: Math.max(0, (detected.duration || 60) * 0.5 - 0.8), end: Math.min(detected.duration || 60, (detected.duration || 60) * 0.5 + 0.8) },
+        ]
+      : [
+          { name: 'seam-early', start: 0.14, end: 0.24 },
+          { name: 'seam-mid', start: 0.48, end: 0.58 },
+        ];
+
+  const normalizedSeams = (Array.isArray(detected.seamCoords) ? detected.seamCoords : [])
+    .slice(0, 6)
+    .map((rawSeam, idx) => {
+      const obj = rawSeam && typeof rawSeam === 'object' ? rawSeam : { at: Number(rawSeam) };
+      const rawName = obj.name ?? obj.id ?? obj.label ?? `seam-${String(idx + 1).padStart(2, '0')}`;
+      const safeName = String(rawName).replace(/[^a-zA-Z0-9._ -]+/g, '-').trim() || `seam-${idx + 1}`;
+      let start = Number(obj.start ?? obj.from);
+      let end = Number(obj.end ?? obj.to);
+      if (!Number.isFinite(start) || !Number.isFinite(end)) {
+        const mid = Number(obj.at ?? obj.t ?? obj.u ?? obj.coord);
+        if (Number.isFinite(mid)) {
+          const half = form === 'cinematic' ? 0.8 : 0.05;
+          const maxCoord = form === 'cinematic' ? detected.duration || 60 : 1;
+          start = Math.max(0, mid - half);
+          end = Math.min(maxCoord, mid + half);
+        }
+      }
+      if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+      return { name: safeName, start, end };
+    })
+    .filter(Boolean);
+
+  const seamWindows = normalizedSeams.length ? normalizedSeams : fallbackSeams;
 
   for (const sw of seamWindows) {
     const sdir = path.join(dirs.strips, sw.name);
