@@ -49,26 +49,6 @@ sections:
     caption: Switch between hosted Cinematic and Scroll pieces inline, or open any piece fullscreen in a new tab.
     content:
       items:
-        - id: thirty-days-from-zero
-          title: Thirty Days From Zero
-          form: cinematic
-          file: ./thirty-days-from-zero.html
-          size: 627 KB
-          model: openai/gpt-6.2-sol + claude-opus-5-5 review
-          hint: Click Start, then use Space or Left/Right arrows, O for live scene overview, M for audio.
-          summary: >-
-            Seven-beat Three.js and WebGL2 film tracing NVIDIA's 30-year architectural arc from a
-            1993 Denny's booth through RIVA 128, GeForce 256, CUDA, AlexNet, DGX-1, and rack-scale AI factories.
-        - id: woven-in-copper-and-ferrite
-          title: Woven in Copper and Ferrite
-          form: scroll
-          file: ./woven-in-copper-and-ferrite.html
-          size: 908 KB
-          model: gemini/gemini-4-neon + Gemini plates + claude-opus-5-5 review
-          hint: Scroll smoothly forward or backward; includes live core-threading SVG diagrams and reduced-motion mode.
-          summary: >-
-            Five-beat reversible Scroll essay on the Apollo Guidance Computer's hand-woven Core Rope Memory,
-            blending three bespoke plates, two WebGL2 magnetic-flux and priority-scheduler shaders, and the 1202 alarm save.
         - id: the-longitude-clock
           title: The Longitude Clock
           form: cinematic
@@ -79,6 +59,16 @@ sections:
           summary: >-
             Five-beat Three.js and WebGL2 presentation on John Harrison's 1759 sea watch H4:
             one brass balance-wheel protagonist from the 1707 Scilly shoals to the 1761 Jamaica trial.
+        - id: woven-in-copper-and-ferrite
+          title: Woven in Copper and Ferrite
+          form: scroll
+          file: ./woven-in-copper-and-ferrite.html
+          size: 908 KB
+          model: gemini/gemini-4-neon + Gemini plates + claude-opus-5-5 review
+          hint: Scroll smoothly forward or backward; includes live core-threading SVG diagrams and reduced-motion mode.
+          summary: >-
+            Five-beat reversible Scroll essay on the Apollo Guidance Computer's hand-woven Core Rope Memory,
+            blending three bespoke plates, two WebGL2 magnetic-flux and priority-scheduler shaders, and the 1202 alarm save.
         - id: six-hours-of-water
           title: Six Hours of Water
           form: scroll
