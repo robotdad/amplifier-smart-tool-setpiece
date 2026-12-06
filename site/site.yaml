@@ -99,14 +99,14 @@ sections:
       - label: Contracts
         path: contracts/production-study.v1.md
     items:
-      - title: Plan the Production Study
-        text: Ground facts (or choose creative mode), design one physical protagonist world, specify every seam midpoint, and declare slots in assets.json.
-      - title: Supply, lock, or generate media
-        text: Caller-supplied and locked assets always win. Optional Gemini or OpenAI adapters fulfill remaining plate or narration slots cleanly.
-      - title: Realize and bundle offline
-        text: Compile modular scenes, shaders, textures, and audio via esbuild into one zero-network HTML file with deterministic capture hooks.
-      - title: Pre-gate, review, and polish
-        text: Run GPU-Chromium determinism, portrait, quote, and audio checks, then run an independent vision director review and targeted polish pass.
+      - - Plan the Production Study
+        - Ground facts (or choose creative mode), design one physical protagonist world, specify every seam midpoint, and declare slots in assets.json.
+      - - Supply, lock, or generate media
+        - Caller-supplied and locked assets always win. Optional Gemini or OpenAI adapters fulfill remaining plate or narration slots cleanly.
+      - - Realize and bundle offline
+        - Compile modular scenes, shaders, textures, and audio via esbuild into one zero-network HTML file with deterministic capture hooks.
+      - - Pre-gate, review, and polish
+        - Run GPU-Chromium determinism, portrait, quote, and audio checks, then run an independent vision director review and targeted polish pass.
 
   # Cards highlighting verification discipline.
   - kind: cards
