@@ -150,7 +150,7 @@ Read `fact-sheet.md`, `treatment.md`, `seams.md`, and `assets.json` in this work
 Build clean modular `src/` (`src/main.js`, `src/styles.css`, `src/template.html`, plus per-scene/shader modules) satisfying ALL approved contracts:
 - Faithful to the original art direction, protagonist object + verbs, and `Exit -> 50% Midpoint -> Entry` seams.
 - Do NOT overwrite any locked file in `assets.json`.
-- Zero external runtime URLs (inline everything locally).
+- Zero external runtime URLs (inline everything locally). Import local assets via ES imports (`import plateUrl from '../assets/plates/...'`) so esbuild embeds them as `data:` URIs (never load raw relative `assets/...` URLs into WebGL `texImage2D`, which throws a `file://` CORS `SecurityError`). Do not add `<script src="./main.js">` to `src/template.html` (Setpiece's bundler injects `src/styles.css` and bundled `src/main.js` automatically).
 - Expose deterministic capture hooks: `?capture=1`, `?notext=1`, `window.__ready = true`, `window.__textAt(x)`, `window.__seams`, plus `window.__film = {{ duration, beatCount, seek(t), gotoBeat(i), proj?(id) }}` + `window.__audioProbe` (for cinematic) OR `window.__seek(u)` + `window.__settle()` (for scroll).
 - Form-specific polish:
   * Cinematic: modular `createDeck` scenes with tight frustums, motivated directional lighting, `customProgramCacheKey`, live 1-frame WebGL thumbnails in `O` overview, procedural WebAudio + silences. {narration_note}
@@ -163,7 +163,7 @@ Stop cleanly once `src/` is ready so Setpiece can bundle, run `pregate`, run ind
         initial_message=realize_prompt,
         reasoning_effort=effort,
         workspace=HostWorkspace(path=resolved_dir),
-        timeout_seconds=900,
+        timeout_seconds=None,
     )
     run = await selected.start(req)
     try:

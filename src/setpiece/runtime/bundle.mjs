@@ -44,13 +44,45 @@ function findTemplate(projectDir, srcDir) {
   return null;
 }
 
-function inlineAssets(html, projectDir) {
-  // Inline <link rel="stylesheet" href="..."> and <script src="..."> if relative local paths exist.
+function mimeForPath(filePath) {
+  const ext = path.extname(filePath).toLowerCase();
+  return (
+    {
+      '.webp': 'image/webp',
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.svg': 'image/svg+xml',
+      '.mp3': 'audio/mpeg',
+      '.wav': 'audio/wav',
+      '.ogg': 'audio/ogg',
+      '.woff2': 'font/woff2',
+    }[ext] || 'application/octet-stream'
+  );
+}
+
+function inlineAssets(html, templateDir, projectDir) {
+  // Inline local <link rel="stylesheet" href="..."> and strip bundled entry scripts so standalone HTML has zero CORS/file errors.
   let out = html.replace(/<link\s+[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi, (m, href) => {
     if (/^https?:\/\//i.test(href) || href.startsWith('data:')) return m;
-    const abs = path.resolve(projectDir, href);
+    if (/(?:^|\/)styles\.css$/i.test(href)) return '';
+    const abs = path.resolve(templateDir, href);
     if (!fs.existsSync(abs)) return m;
     return `<style>\n${fs.readFileSync(abs, 'utf-8')}\n</style>`;
+  });
+  // Strip local <script ... src="...main.js|index.js"> since esbuild injects the bundled JS directly.
+  out = out.replace(
+    /<script\s+[^>]*src=["'](?:\.?\/)?(?:src\/)?(?:main|index)\.[jt]s["'][^>]*>\s*<\/script>/gi,
+    '',
+  );
+  // Inline local relative asset paths in img/source src attributes as data URIs for zero-CORS file:// loading.
+  out = out.replace(/(<(?:img|source)\s+[^>]*src=["'])([^"']+)(["'][^>]*>)/gi, (m, pre, src, post) => {
+    if (/^https?:\/\//i.test(src) || src.startsWith('data:')) return m;
+    const candidates = [path.resolve(templateDir, src), path.resolve(projectDir, src)];
+    const found = candidates.find((p) => fs.existsSync(p) && fs.statSync(p).isFile());
+    if (!found) return m;
+    const b64 = fs.readFileSync(found).toString('base64');
+    return `${pre}data:${mimeForPath(found)};base64,${b64}${post}`;
   });
   return out;
 }
@@ -73,7 +105,7 @@ async function main() {
     if (!templatePath) {
       throw new Error(`No src/main.js (or index.js) and no template HTML found under ${projectDir}`);
     }
-    const raw = inlineAssets(fs.readFileSync(templatePath, 'utf-8'), path.dirname(templatePath));
+    const raw = inlineAssets(fs.readFileSync(templatePath, 'utf-8'), path.dirname(templatePath), projectDir);
     fs.mkdirSync(path.dirname(outputHtml), { recursive: true });
     fs.writeFileSync(outputHtml, raw, 'utf-8');
     console.log(JSON.stringify({ ok: true, mode: 'static-template', output: outputHtml, bytes: Buffer.byteLength(raw) }));
@@ -122,7 +154,7 @@ async function main() {
 
   let html;
   if (templatePath) {
-    html = fs.readFileSync(templatePath, 'utf-8');
+    html = inlineAssets(fs.readFileSync(templatePath, 'utf-8'), path.dirname(templatePath), projectDir);
     if (html.includes('/*__SETPIECE_CSS__*/')) {
       html = html.replace('/*__SETPIECE_CSS__*/', () => cssCode);
     } else if (cssCode && !html.includes(cssCode.slice(0, 64))) {

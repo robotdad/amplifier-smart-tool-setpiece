@@ -74,17 +74,19 @@ def build_contact_sheet(
     if not image_paths:
         return output_path
     rows = (len(image_paths) + cols - 1) // cols
-    sheet = Image.new("RGB", (cols * tile_w, rows * tile_h), (18, 18, 22))
+    header_h = 22
+    cell_h = tile_h + header_h
+    sheet = Image.new("RGB", (cols * tile_w, rows * cell_h), (16, 18, 22))
     draw = ImageDraw.Draw(sheet)
     for idx, img_path in enumerate(image_paths):
         row, col = divmod(idx, cols)
-        x0, y0 = col * tile_w, row * tile_h
+        x0, y0 = col * tile_w, row * cell_h
+        tag = labels[idx] if idx < len(labels) else str(idx)
+        draw.rectangle([x0, y0, x0 + tile_w - 1, y0 + header_h - 1], fill=(12, 14, 18))
+        draw.text((x0 + 8, y0 + 5), tag, fill=(238, 240, 244))
         with Image.open(img_path) as img:
             resized = img.convert("RGB").resize((tile_w, tile_h), Image.Resampling.LANCZOS)
-            sheet.paste(resized, (x0, y0))
-        tag = labels[idx] if idx < len(labels) else str(idx)
-        draw.rectangle([x0 + 4, y0 + 4, x0 + 8 + len(tag) * 7, y0 + 22], fill=(10, 12, 16))
-        draw.text((x0 + 8, y0 + 7), tag, fill=(245, 245, 248))
+            sheet.paste(resized, (x0, y0 + header_h))
     output_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(output_path, format="JPEG", quality=84)
     return output_path

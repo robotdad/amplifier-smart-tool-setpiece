@@ -1,7 +1,7 @@
 from pathlib import Path
-from typing import Literal, NamedTuple
+from typing import Any, Literal, NamedTuple
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 ReasoningEffort = Literal["low", "medium", "high", "xhigh", "max"]
 AgentProvider = Literal["amplifier-agent"]
@@ -39,21 +39,29 @@ class IntelligenceModel(BaseModel):
     vision: bool = Field(description="Whether the model can be shown images")
 
 
+# Vision-capable review models preferred when the default build model does not accept image inputs.
+DEFAULT_VISION_REVIEW_MODELS: tuple[str, ...] = (
+    "anthropic/claude-opus-5-5",
+    "openai/gpt-6.2-sol",
+    "anthropic/claude-sonnet-5-5",
+    "gemini/gemini-3.8-flash",
+)
+
 # The models the model-backed capabilities support and recommend, not a mirror of what an agent provider offers.
 INTELLIGENCE_MODELS: tuple[IntelligenceModel, ...] = (
     IntelligenceModel(
         agent_provider="amplifier-agent",
         id="gemini/gemini-4-neon",
         label="Gemini 4 Neon",
-        reasoning_efforts=["low", "medium", "high", "xhigh", "max"],
-        vision=True,
+        reasoning_efforts=["low", "medium", "high"],
+        vision=False,
     ),
     IntelligenceModel(
         agent_provider="amplifier-agent",
         id="gemini/gemini-4-carbon",
         label="Gemini 4 Carbon",
-        reasoning_efforts=["low", "medium", "high", "xhigh", "max"],
-        vision=True,
+        reasoning_efforts=["low", "medium", "high"],
+        vision=False,
     ),
     IntelligenceModel(
         agent_provider="amplifier-agent",
@@ -217,6 +225,14 @@ class StoryboardHandoff(BaseModel):
     sources: list[str] = Field(default_factory=list)
 
 
+def _coerce_text_field(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, list):
+        return "; ".join(str(item).strip() for item in value if str(item).strip())
+    return str(value)
+
+
 class AssetSpec(BaseModel):
     """Design and technical constraints for one asset slot."""
 
@@ -227,6 +243,11 @@ class AssetSpec(BaseModel):
     negative_space_zone: str = ""
     seam_handles: str = ""
     art_direction_rules: str = ""
+
+    @field_validator("palette_lighting", "negative_space_zone", "seam_handles", "art_direction_rules", mode="before")
+    @classmethod
+    def _normalize_text(cls, value: Any) -> str:
+        return _coerce_text_field(value)
 
 
 class AssetEntry(BaseModel):
@@ -245,6 +266,11 @@ class AssetEntry(BaseModel):
     path: str | None = None
     sha256: str | None = None
     anchors: dict[str, tuple[float, float]] = Field(default_factory=dict)
+
+    @field_validator("prompt", mode="before")
+    @classmethod
+    def _normalize_prompt(cls, value: Any) -> str:
+        return _coerce_text_field(value)
 
 
 class AssetManifest(BaseModel):

@@ -127,7 +127,9 @@ async def plan(
             if grounding == "creative"
             else (
                 f"GROUNDING MODE: {grounding}. Write verified dates, numbers, verbatim quotes, attributions, and caveats "
-                "with sources into fact-sheet.md. Nothing factual may appear later unless it is in fact-sheet.md."
+                "into fact-sheet.md. Facts supplied explicitly in the user brief count as caller-supplied record; "
+                "if web search is unavailable or errors, do not retry repeatedly - ground strictly in the brief and supplied sources. "
+                "Nothing factual may appear later unless it is in fact-sheet.md."
             )
         )
         form_rules = (
@@ -158,7 +160,16 @@ Write these four files inside {resolved_dir}:
    - Originality test: unless deliberate homage was requested, verify removing any reference piece's signature gag still leaves the reveal motivated by THIS subject.
    - Explicitly identify the **riskiest / least-proven beat** to prove in the {slice_beats}-beat vertical slice (do NOT default to the easiest opening beat).
 3. `seams.md`: for EVERY transition, specify outgoing anchor, **what is visible at 50% midpoint** (reject half-A/half-B crossfades), incoming reading composition, and transition primitive.
-4. `assets.json`: valid JSON matching Setpiece's `AssetManifest` schema (`schema_version: 1`, `project`, `form: "{form}"`, `grounding: "{grounding}"`, `narration: {str(narration).lower()}`, `assets: [...]`) with kebab-case `id`, `kind`, `role`, `beat_id`, `production_path`, `motion_mode`, `spec`, `prompt`, `status`, `locked`.
+4. `assets.json`: valid JSON matching Setpiece's `AssetManifest` schema EXACTLY:
+   - Top-level fields: `schema_version: 1`, `project` (string), `form: "{form}"`, `grounding: "{grounding}"`, `narration: {str(narration).lower()}`, `assets: [...]`.
+   - Every item in `assets` MUST use ONLY these exact enum literals:
+     * `id`: kebab-case string (e.g. `"plate-01-harbor"`, `"shader-02-refraction"`)
+     * `kind`: ONE OF `"plate"`, `"frame_sequence"`, `"mesh_texture"`, `"data_module"`, `"audio_clip"`, `"narration_clip"` (use `"data_module"` or `"mesh_texture"` for code/WebGL shaders, NEVER `"shader"`)
+     * `production_path`: ONE OF `"builtin-shader"`, `"builtin-math"`, `"generate-plate"`, `"generate-narration"`, `"caller-supplied"`, `"optional-gap"` (use `"builtin-shader"` for code shaders, `"generate-plate"` for generated image plates)
+     * `motion_mode`: ONE OF `"frame_sequence"`, `"live_3d"`, `"plate_shader"`, or `null`
+     * `status`: ONE OF `"planned"`, `"supplied"`, `"generated"`, `"verified"`, `"missing_optional"`
+     * `role` (string), `beat_id` (string or null), `spec` (object with optional `aspect_ratio`, `palette_lighting`, `negative_space_zone`, `seam_handles`, `art_direction_rules`, `anchors`), `prompt` (string or null), `locked` (boolean, default `false`).
+   - Do NOT invent extra enum strings; validate your JSON mentally against the exact literals above before calling the submit tool.
 
 After writing all four files, call the submit tool with `riskiest_beat` and `slice_asset_ids` (the exact IDs from `assets.json` needed for the {slice_beats}-beat vertical slice)."""
 
@@ -168,7 +179,7 @@ After writing all four files, call the submit tool with `riskiest_beat` and `sli
             reasoning_effort=effort,
             workspace=HostWorkspace(path=resolved_dir),
             output_schema=_PlanSummaryOutput.model_json_schema(),
-            timeout_seconds=420,
+            timeout_seconds=None,
         )
         run1 = await selected.start(req1)
         try:
@@ -233,7 +244,7 @@ Build a clean, modular `src/` (`src/main.js`, `src/styles.css`, `src/template.ht
 - A real, playable {slice_beats}-beat vertical slice featuring the riskiest beat ({riskiest_beat}) plus its live seam/interstitial in the real target engine ({form}).
 - Required deterministic hooks: `?capture=1`, `?notext=1`, `window.__ready = true`, `window.__textAt(x)` returning `[{{"text", "x", "y", "width", "height", "kind"}}]`, plus `window.__film = {{ duration, beatCount, seek(t), gotoBeat(i) }}` (for cinematic) or `window.__seek(u)` + `window.__settle()` (for scroll), and `window.__seams`.
 - For cinematic with narration={narration}: include a sample voice/subtitle cue (`C` toggles subtitles ON by default).
-- Zero external runtime URLs (bundle everything locally; Three.js if needed is importable via esbuild).
+- Zero external runtime URLs (bundle everything locally; Three.js if needed is importable via esbuild; import local image/audio assets via ES `import url from '../assets/...'` so esbuild inlines them as `data:` URIs with zero `file://` CORS issues; do not include `<script src="./main.js">` in `src/template.html`).
 - Do NOT overwrite any locked file in `assets.json`.
 
 When `src/` is ready, stop cleanly so Setpiece can bundle `study.html`, run `pregate`, and run independent vision `review`."""
@@ -243,7 +254,7 @@ When `src/` is ready, stop cleanly so Setpiece can bundle `study.html`, run `pre
         initial_message=slice_prompt,
         reasoning_effort=effort,
         workspace=HostWorkspace(path=resolved_dir),
-        timeout_seconds=600,
+        timeout_seconds=None,
     )
     run2 = await selected.start(req2)
     try:

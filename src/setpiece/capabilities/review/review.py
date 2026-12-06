@@ -1,6 +1,7 @@
 """Independent multi-lens director vision review (`setpiece review`)."""
 
 import asyncio
+import os
 from pathlib import Path
 
 from setpiece.capabilities.intelligence_models.intelligence_models import reasoning_effort_for
@@ -8,6 +9,8 @@ from setpiece.intelligence.interface import Intelligence, select_intelligence
 from setpiece.intelligence.schemas import AgentRequest
 from setpiece.schemas import (
     DEFAULT_INTELLIGENCE_MODELS,
+    DEFAULT_VISION_REVIEW_MODELS,
+    INTELLIGENCE_MODELS,
     AgentProvider,
     PassageBaseline,
     PregateReport,
@@ -15,6 +18,32 @@ from setpiece.schemas import (
     ReviewReport,
     SetpieceError,
 )
+
+
+def _model_supports_vision(model_id: str) -> bool:
+    for entry in INTELLIGENCE_MODELS:
+        if entry.id == model_id:
+            return entry.vision
+    return True
+
+
+def _resolve_vision_review_model(review_model: str | None, model: str | None) -> str | None:
+    """Pick a vision-capable review model, falling back cleanly when the default build model is text-only."""
+    explicit = review_model or model
+    if explicit and _model_supports_vision(explicit):
+        return explicit
+    # If the caller explicitly requested a non-vision model or omitted review_model when default is non-vision,
+    # prefer a configured vision-capable provider (Anthropic -> OpenAI -> Gemini flash).
+    provider_env = {
+        "anthropic": ("ANTHROPIC_API_KEY",),
+        "openai": ("OPENAI_API_KEY",),
+        "gemini": ("GOOGLE_API_KEY", "GEMINI_API_KEY"),
+    }
+    for candidate in DEFAULT_VISION_REVIEW_MODELS:
+        prov = candidate.split("/", 1)[0]
+        if any(os.environ.get(var) for var in provider_env.get(prov, ())):
+            return candidate
+    return DEFAULT_VISION_REVIEW_MODELS[0]
 
 
 def _collect_review_images(pregate: PregateReport, baselines: list[PassageBaseline]) -> list[Path]:
@@ -66,6 +95,9 @@ def _build_review_prompt(
             + "\n".join(lines)
         )
 
+    text_issue_lines = "\n".join(f"  - [{ti.code}] @ {ti.coord}: {ti.message}" for ti in pregate.text_issues[:12])
+    text_issues_block = f"\nAUTOMATED TEXT ISSUES:\n{text_issue_lines}\n" if text_issue_lines else ""
+
     image_index = "\n".join(f"  Image {i + 1}: {p.name}" for i, p in enumerate(image_paths))
     return f"""You are an independent, demanding film & creative director reviewing a Setpiece ({pregate.form}) build.
 You did NOT build this piece. Do NOT invent numeric scores (no 1-10) and do NOT issue a pass/fail score gate.
@@ -80,6 +112,7 @@ PRE-GATE AUTOMATED FACTS:
 - Determinism worst_mean_diff: {pregate.determinism.worst_mean_diff}/255
 - Pop events: {len(pregate.pop_events)}, static runs: {len(pregate.static_runs)}, text issues: {len(pregate.text_issues)}
 - Audio measured: {pregate.audio.measured}, peak: {pregate.audio.peak}, clipping: {pregate.audio.clipping}
+{text_issues_block}
 
 CHECK EVERY LENS:
 1. Literal rendering first: describe what is actually visible, never guess from code.
@@ -92,10 +125,10 @@ CHECK EVERY LENS:
 {baseline_block}
 
 TREATMENT EXCERPT:
-{treatment_text[:4000]}
+{treatment_text[:10000]}
 
-FACT SHEET EXCERPT:
-{fact_sheet_text[:3000] if not is_creative else "(creative mode - no factual assertions required)"}
+FACT SHEET:
+{fact_sheet_text[:14000] if not is_creative else "(creative mode - no factual assertions required)"}
 
 Submit your structured ReviewReport JSON using the submit tool. Leave `defects` empty ONLY if there are genuinely no concrete visual or craft flaws."""
 
@@ -111,7 +144,7 @@ async def review(
     reasoning_effort: ReasoningEffort | None = None,
 ) -> ReviewReport:
     """Run an independent multi-lens director vision review over `setpiece pregate` captures."""
-    chosen_model_arg = review_model or model
+    chosen_model_arg = _resolve_vision_review_model(review_model, model)
     selected, resolved_model = select_intelligence(
         intelligence, agent_provider, chosen_model_arg, DEFAULT_INTELLIGENCE_MODELS
     )
@@ -140,7 +173,7 @@ async def review(
         reasoning_effort=effort,
         images=images,
         output_schema=ReviewReport.model_json_schema(),
-        timeout_seconds=300,
+        timeout_seconds=None,
     )
 
     run = await selected.start(request)

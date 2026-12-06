@@ -112,7 +112,7 @@ After editing `src/`, stop and summarize briefly what you changed per passage. D
         initial_message=prompt,
         reasoning_effort=effort,
         workspace=HostWorkspace(path=resolved_dir),
-        timeout_seconds=600,
+        timeout_seconds=None,
     )
     run = await selected.start(request)
     try:

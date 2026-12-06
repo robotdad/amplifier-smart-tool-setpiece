@@ -244,3 +244,11 @@ def test_detect_plateau_flags_unchanged_high_severity_passages() -> None:
     assert plateau is True
     assert reason is not None
     assert "scene 5 canyon" in reason.lower()
+
+
+def test_review_auto_selects_vision_model_when_build_model_is_text_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    from setpiece.capabilities.review.review import _resolve_vision_review_model
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    assert _resolve_vision_review_model(None, "gemini/gemini-4-neon") == "anthropic/claude-opus-5-5"
+    assert _resolve_vision_review_model("openai/gpt-6.2-sol", "gemini/gemini-4-neon") == "openai/gpt-6.2-sol"
