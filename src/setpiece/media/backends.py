@@ -49,24 +49,29 @@ class GeminiImageBackend:
                 remedy="Set GOOGLE_API_KEY or GEMINI_API_KEY, or supply the plate directly in assets.json.",
             )
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={api_key}"
-        payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseModalities": ["IMAGE"]},
-        }
+        attempts = [
+            prompt,
+            f"Generate a clean visual image depicting the following scene or surface texture with no text: {prompt}",
+        ]
         async with httpx.AsyncClient(timeout=120.0) as client:
-            resp = await client.post(url, json=payload)
-        if resp.status_code != 200:
-            raise SetpieceError(
-                code="image-generation-failed",
-                message=f"Gemini image generation failed ({resp.status_code}): {resp.text[:300]}",
-                remedy="Retry with an adjusted prompt, switch ImageBackend, or supply the plate in assets.json.",
-            )
-        data = resp.json()
-        for candidate in data.get("candidates", []):
-            for part in candidate.get("content", {}).get("parts", []):
-                inline = part.get("inlineData") or part.get("inline_data")
-                if inline and inline.get("data"):
-                    return _save_image_bytes(base64.b64decode(inline["data"]), output_path)
+            for attempt_prompt in attempts:
+                payload = {
+                    "contents": [{"parts": [{"text": attempt_prompt}]}],
+                    "generationConfig": {"responseModalities": ["IMAGE"]},
+                }
+                resp = await client.post(url, json=payload)
+                if resp.status_code != 200:
+                    raise SetpieceError(
+                        code="image-generation-failed",
+                        message=f"Gemini image generation failed ({resp.status_code}): {resp.text[:300]}",
+                        remedy="Retry with an adjusted prompt, switch ImageBackend, or supply the plate in assets.json.",
+                    )
+                data = resp.json()
+                for candidate in data.get("candidates", []):
+                    for part in candidate.get("content", {}).get("parts", []):
+                        inline = part.get("inlineData") or part.get("inline_data")
+                        if inline and inline.get("data"):
+                            return _save_image_bytes(base64.b64decode(inline["data"]), output_path)
         raise SetpieceError(
             code="image-generation-empty",
             message="Gemini image generation returned no image bytes.",

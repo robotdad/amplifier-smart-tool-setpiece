@@ -518,7 +518,7 @@ class ReviewReport(BaseModel):
 class PlanReport(BaseModel):
     """Output of `setpiece plan` (Gate 0-2 Production Study)."""
 
-    status: Literal["ready", "awaiting_assets"]
+    status: Literal["ready", "awaiting_assets", "needs_revision"]
     project_dir: str
     form: FormKind
     grounding: GroundingMode
@@ -529,6 +529,7 @@ class PlanReport(BaseModel):
     seams_path: str
     study_html_path: str | None = None
     awaiting_asset_ids: list[str] = Field(default_factory=list)
+    critical_defect_count: int = 0
     riskiest_beat: str = ""
     pregate: PregateReport | None = None
     review: ReviewReport | None = None

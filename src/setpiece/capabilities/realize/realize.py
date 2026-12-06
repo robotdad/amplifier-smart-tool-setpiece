@@ -10,6 +10,7 @@ from setpiece.capabilities.plan.plan import plan
 from setpiece.capabilities.pregate.pregate import pregate
 from setpiece.capabilities.review.review import review
 from setpiece.capabilities.revise.revise import revise
+from setpiece.core.progress import emit_progress
 from setpiece.intelligence.interface import Intelligence, select_intelligence
 from setpiece.intelligence.schemas import AgentRequest, HostWorkspace
 from setpiece.media.interface import ImageBackend, NarrationBackend, fulfill_asset_slots
@@ -154,10 +155,11 @@ Build clean modular `src/` (`src/main.js`, `src/styles.css`, `src/template.html`
 - Expose deterministic capture hooks: `?capture=1`, `?notext=1`, `window.__ready = true`, `window.__textAt(x)`, `window.__seams`, plus `window.__film = {{ duration, beatCount, seek(t), gotoBeat(i), proj?(id) }}` + `window.__audioProbe` (for cinematic) OR `window.__seek(u)` + `window.__settle()` (for scroll).
 - Form-specific polish:
   * Cinematic: viewer-controlled interactive 3D film (for direct end-user viewing, never a talk/presenter deck) built as modular `createStage` scenes with tight frustums, motivated directional lighting, `customProgramCacheKey`, live 1-frame WebGL thumbnails in `O` overview, procedural WebAudio + silences. {narration_note}
-  * Scroll: 3-layer hybrid WebGL2 + negative-space plates (zero dark scrim cards) + tailored shader interstitials + exact JS/GLSL coordinate lock (`plateToViewport` mirroring `coverUv`) + mobile portrait focal-point reframing preserving key visual relationships + complete `prefers-reduced-motion` stacked reading edition.
+  * Scroll: 3-layer hybrid WebGL2 + negative-space plates (zero dark scrim cards) + tailored shader interstitials + exact JS/GLSL coordinate lock (`plateToViewport` mirroring `coverUv`) + mobile portrait focal-point reframing preserving key visual relationships + complete scrollable stacked `prefers-reduced-motion: reduce` reading edition (NEVER collapse `.scroll-track` to a static `100vh` box) with a quiet `Preview motion` toggle button when reduced motion is active.
 
 Stop cleanly once `src/` is ready so Setpiece can bundle, run `pregate`, run independent vision `review`, and execute the polish loop."""
 
+    emit_progress("realize", f"building full {resolved_form} deliverable with {resolved_model}")
     req = AgentRequest(
         model=resolved_model,
         initial_message=realize_prompt,
@@ -181,6 +183,7 @@ Stop cleanly once `src/` is ready so Setpiece can bundle, run `pregate`, run ind
 
     _assert_locked_intact(locked_before)
 
+    emit_progress("realize", f"bundling {out_html.name}")
     build_rep = build(resolved_dir, output_path=out_html, form=resolved_form, target_bytes=target_bytes)
     pre_rep = pregate(
         Path(build_rep.output_path),
@@ -205,6 +208,7 @@ Stop cleanly once `src/` is ready so Setpiece can bundle, run `pregate`, run ind
     plateau_reason: str | None = None
 
     while revisions_run < max(0, max_revisions) and rev_rep.defects:
+        emit_progress("realize", f"starting revision pass {revisions_run + 1}/{max_revisions}")
         revise_rep = await revise(
             project_dir=resolved_dir,
             deliverable_path=Path(build_rep.output_path),

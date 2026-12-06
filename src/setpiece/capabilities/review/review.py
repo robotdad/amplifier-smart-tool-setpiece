@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from setpiece.capabilities.intelligence_models.intelligence_models import reasoning_effort_for
+from setpiece.core.progress import emit_progress
 from setpiece.intelligence.interface import Intelligence, select_intelligence
 from setpiece.intelligence.schemas import AgentRequest
 from setpiece.schemas import (
@@ -167,6 +168,7 @@ async def review(
         )
 
     prompt = _build_review_prompt(pregate_report, treatment_text, fact_text, active_baselines, images)
+    emit_progress("review", f"inspecting {len(images)} contact sheet(s) with {resolved_model}")
     request = AgentRequest(
         model=resolved_model,
         initial_message=prompt,
@@ -193,4 +195,5 @@ async def review(
     parsed = ReviewReport.model_validate(agent_result.output)
     parsed.review_model = resolved_model
     parsed.sheets_inspected = [str(p) for p in images]
+    emit_progress("review", f"finished ({len(parsed.defects)} defect(s))")
     return parsed

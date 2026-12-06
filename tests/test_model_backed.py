@@ -192,7 +192,7 @@ async def test_realize_preserves_locked_asset_uses_review_model_and_records_one_
 
     def realize_handler(req: AgentRequest) -> AgentResult:
         assert req.workspace is not None
-        _write_minimal_scroll_src(req.workspace.path, headline="Realized Scene")
+        _write_minimal_scroll_src(req.workspace.path, headline="Realized Scene Overview - Scroll Reading Edition")
         return AgentResult(text="built src")
 
     def review_handler(req: AgentRequest) -> AgentResult:

@@ -8,6 +8,7 @@ import subprocess
 from typing import Any
 
 from setpiece.capabilities.doctor.doctor import PLAYWRIGHT_CANDIDATES, locate_node_module
+from setpiece.core.progress import emit_progress
 from setpiece.runtime.sheets import build_desktop_sheets, build_portrait_sheet, measure_frame, pair_pixel_diff
 from setpiece.schemas import (
     AudioMetric,
@@ -180,6 +181,7 @@ def pregate(
     out_dir.mkdir(parents=True, exist_ok=True)
     harness = _runtime_script("pregate.mjs")
     opts = {"form": form or "auto", "playwrightPath": pw_path}
+    emit_progress("pregate", f"capturing {resolved_html.name} in GPU-Chromium")
 
     proc = subprocess.run(
         [node_bin, str(harness), str(resolved_html), str(out_dir), json.dumps(opts)],
@@ -320,6 +322,21 @@ def pregate(
     quote_errors = [i for i in text_issues if i.severity == "error"]
     if quote_errors:
         failures.append(f"{len(quote_errors)} quoted line(s) did not match fact-sheet.md verbatim.")
+    controls_raw = dict(raw.get("controlsChecked", {}))
+    rm_metrics = dict(raw.get("reducedMotionMetrics", {}))
+    if resolved_form == "scroll":
+        if raw.get("reducedMotionOk") is False:
+            sh = rm_metrics.get("scrollHeight")
+            vh = rm_metrics.get("innerHeight")
+            dim_note = f" (scrollHeight={sh}px vs viewport={vh}px)" if sh is not None and vh is not None else ""
+            failures.append(
+                f"Scroll prefers-reduced-motion: reduce collapsed to a static single-viewport box{dim_note} or lacked readable text; "
+                "render a full scrollable stacked reading edition and offer a quiet 'Preview motion' toggle."
+            )
+        if not controls_raw.get("reduced_motion_toggle", False):
+            advisories.append(
+                "No 'Preview motion' toggle detected under prefers-reduced-motion: reduce; add one so viewers with OS reduced motion enabled can inspect transitions on demand."
+            )
 
     report = PregateReport(
         ok=len(failures) == 0,

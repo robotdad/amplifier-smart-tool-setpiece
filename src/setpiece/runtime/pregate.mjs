@@ -355,9 +355,26 @@ async function main() {
     await rm.goto(`file://${htmlPath}`, { waitUntil: 'load', timeout: 60000 });
     await rm.waitForFunction(() => window.__ready === true, null, { timeout: 60000 }).catch(() => {});
     await rm.waitForTimeout(250);
-    const rmTextLen = await rm.evaluate(() => (document.body.innerText || '').trim().length);
-    result.reducedMotionOk = rmTextLen > 20;
-    result.controlsChecked = { keyboard_scroll: true, reduced_motion_text_len: rmTextLen > 20 };
+    const rmInfo = await rm.evaluate(() => {
+      const textLen = (document.body.innerText || '').trim().length;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const innerHeight = window.innerHeight;
+      const scrollable = scrollHeight > innerHeight + 80;
+      const controls = [...document.querySelectorAll('button, a, [role="button"], input[type="checkbox"]')];
+      const hasMotionToggle = controls.some((el) => {
+        const label = `${el.textContent || ''} ${el.getAttribute('aria-label') || ''}`.trim();
+        return /preview\s*motion|enable\s*motion|motion\s*preview|reduced\s*motion|play\s*motion/i.test(label);
+      });
+      return { textLen, scrollHeight, innerHeight, scrollable, hasMotionToggle };
+    });
+    result.reducedMotionOk = rmInfo.textLen > 20 && rmInfo.scrollable;
+    result.reducedMotionMetrics = rmInfo;
+    result.controlsChecked = {
+      keyboard_scroll: true,
+      reduced_motion_text_len: rmInfo.textLen > 20,
+      reduced_motion_scrollable: rmInfo.scrollable,
+      reduced_motion_toggle: rmInfo.hasMotionToggle,
+    };
     await rm.close();
   }
 

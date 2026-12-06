@@ -9,6 +9,7 @@ from setpiece.capabilities.build.build import build
 from setpiece.capabilities.intelligence_models.intelligence_models import reasoning_effort_for
 from setpiece.capabilities.pregate.pregate import pregate
 from setpiece.capabilities.review.review import review
+from setpiece.core.progress import emit_progress
 from setpiece.intelligence.interface import Intelligence, select_intelligence
 from setpiece.intelligence.schemas import AgentRequest, HostWorkspace
 from setpiece.runtime.sheets import sha256_file
@@ -107,6 +108,7 @@ RANKED DEFECTS TO FIX:
 
 After editing `src/`, stop and summarize briefly what you changed per passage. Do NOT run git push."""
 
+    emit_progress("revise", f"polishing {len(previous_review.defects)} defect(s) with {resolved_model}")
     request = AgentRequest(
         model=resolved_model,
         initial_message=prompt,
@@ -130,6 +132,7 @@ After editing `src/`, stop and summarize briefly what you changed per passage. D
 
     _verify_locked_unchanged(locked_before)
 
+    emit_progress("revise", f"rebuilding {resolved_html.name} and running pregate")
     build_rep = build(resolved_dir, output_path=resolved_html, form=form, target_bytes=target_bytes)
     pre_rep = pregate(
         Path(build_rep.output_path),
@@ -152,6 +155,7 @@ After editing `src/`, stop and summarize briefly what you changed per passage. D
     before_passages = {d.passage for d in previous_review.defects}
     after_passages = {d.passage for d in new_review.defects}
     addressed = sorted(before_passages - after_passages)
+    emit_progress("revise", f"complete (remaining={len(new_review.defects)}, plateau={plateau})")
 
     return ReviseReport(
         project_dir=str(resolved_dir),

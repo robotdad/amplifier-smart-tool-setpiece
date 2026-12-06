@@ -18,7 +18,10 @@ Produces a Gate 0-2 Production Study before commissioning a full build: groundin
 
 ## Result
 
-Returns a `PlanReport` (`status: ready` with `study_html_path`, `pregate`, and `review`, OR `status: awaiting_assets` listing `awaiting_asset_ids` and exact next step).
+Returns a `PlanReport` with `status`:
+- `ready`: `study_html_path`, `pregate` (`ok: true`), and `review` (zero `critical` defects).
+- `needs_revision`: `study_html_path` was built, but `pregate` failed or independent `review` reported `critical` defects (`critical_defect_count > 0`); run `setpiece revise` before `realize`.
+- `awaiting_assets`: lists `awaiting_asset_ids` and exact next step so the caller can supply/lock missing assets and re-run `plan`.
 
 ## Example
 

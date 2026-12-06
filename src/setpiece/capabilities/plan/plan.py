@@ -3,6 +3,7 @@
 import asyncio
 import json
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -11,6 +12,7 @@ from setpiece.capabilities.build.build import build
 from setpiece.capabilities.intelligence_models.intelligence_models import reasoning_effort_for
 from setpiece.capabilities.pregate.pregate import pregate
 from setpiece.capabilities.review.review import review
+from setpiece.core.progress import emit_progress
 from setpiece.intelligence.interface import Intelligence, select_intelligence
 from setpiece.intelligence.schemas import AgentRequest, HostWorkspace
 from setpiece.media.interface import ImageBackend, NarrationBackend, fulfill_asset_slots
@@ -165,7 +167,7 @@ Write these four files inside {resolved_dir}:
    - Every item in `assets` MUST use ONLY these exact enum literals:
      * `id`: kebab-case string (e.g. `"plate-01-harbor"`, `"shader-02-refraction"`)
      * `kind`: ONE OF `"plate"`, `"frame_sequence"`, `"mesh_texture"`, `"data_module"`, `"audio_clip"`, `"narration_clip"` (use `"data_module"` or `"mesh_texture"` for code/WebGL shaders, NEVER `"shader"`)
-     * `production_path`: ONE OF `"builtin-shader"`, `"builtin-math"`, `"generate-plate"`, `"generate-narration"`, `"caller-supplied"`, `"optional-gap"` (use `"builtin-shader"` for code shaders, `"generate-plate"` for generated image plates)
+     * `production_path`: ONE OF `"builtin-shader"`, `"builtin-math"`, `"generate-plate"`, `"generate-narration"`, `"caller-supplied"`, `"optional-gap"` (use `"builtin-shader"` for code shaders, `"builtin-math"` for internal JS/JSON data/content modules authored by the builder, `"generate-plate"` for generated image plates; use `"caller-supplied"` ONLY for external binary media files the user must supply, NEVER for internal `data_module` fixtures)
      * `motion_mode`: ONE OF `"frame_sequence"`, `"live_3d"`, `"plate_shader"`, or `null`
      * `status`: ONE OF `"planned"`, `"supplied"`, `"generated"`, `"verified"`, `"missing_optional"`
      * `role` (string), `beat_id` (string or null), `spec` (object with optional `aspect_ratio`, `palette_lighting`, `negative_space_zone`, `seam_handles`, `art_direction_rules`, `anchors`), `prompt` (string or null), `locked` (boolean, default `false`).
@@ -173,6 +175,7 @@ Write these four files inside {resolved_dir}:
 
 After writing all four files, call the submit tool with `riskiest_beat` and `slice_asset_ids` (the exact IDs from `assets.json` needed for the {slice_beats}-beat vertical slice)."""
 
+        emit_progress("plan", f"Gate 0-1 study planning ({form}, {grounding}) with {resolved_model}")
         req1 = AgentRequest(
             model=resolved_model,
             initial_message=plan_prompt,
@@ -207,8 +210,10 @@ After writing all four files, call the submit tool with `riskiest_beat` and `sli
 
     manifest = _preserve_locked_assets(resolved_dir, existing_manifest)
 
-    # Fulfill only the slice slots; if any required slice slots lack a backend and caller file, hand back cleanly!
+    # Fulfill only the slice slots; if any required slice slots lack a backend or fail generation, hand back cleanly!
+    emit_progress("plan", "checking and fulfilling slice asset slots")
     target_slots = set(slice_asset_ids) if slice_asset_ids else None
+    failure_notes: dict[str, str] = {}
     unfilled = await fulfill_asset_slots(
         resolved_dir,
         manifest,
@@ -216,8 +221,13 @@ After writing all four files, call the submit tool with `riskiest_beat` and `sli
         image_backend=image_backend,
         narration_backend=narration_backend,
         fail_on_missing=False,
+        failure_notes=failure_notes,
     )
     if unfilled:
+        note_suffix = ""
+        if failure_notes:
+            note_suffix = " Adapter note: " + "; ".join(f"{k}: {v}" for k, v in failure_notes.items()) + "."
+        emit_progress("plan", f"awaiting assets: {', '.join(unfilled)}")
         return PlanReport(
             status="awaiting_assets",
             project_dir=str(resolved_dir),
@@ -234,21 +244,30 @@ After writing all four files, call the submit tool with `riskiest_beat` and `sli
             next_step=(
                 f"Populate and lock asset slot(s) {', '.join(unfilled)} in {assets_path} (or configure an "
                 "ImageBackend/NarrationBackend), then re-run `setpiece plan` on this project directory to build study.html."
+                f"{note_suffix}"
             ),
         )
 
     # Gate 2: Build playable vertical slice (riskiest beat + live seam) into src/ -> study.html
+    scroll_rm_rule = (
+        "\n- Reduced motion (`prefers-reduced-motion: reduce`): render a complete, scrollable stacked reading edition "
+        "in normal document flow (NEVER collapse `.scroll-track` to a static `100vh` box), AND include a quiet "
+        "`Preview motion` toggle button when reduced motion is active so viewers can inspect continuous scroll transitions on demand."
+        if form == "scroll"
+        else ""
+    )
     slice_prompt = f"""You are building Gate 2 (Playable Vertical Slice) for the Setpiece Production Study in {resolved_dir}.
 Read `treatment.md`, `seams.md`, `fact-sheet.md`, and `assets.json` in this workspace.
 Build a clean, modular `src/` (`src/main.js`, `src/styles.css`, `src/template.html`) that implements:
 - A real, playable {slice_beats}-beat vertical slice featuring the riskiest beat ({riskiest_beat}) plus its live seam/interstitial in the real target engine ({form}).
-- Required deterministic hooks: `?capture=1`, `?notext=1`, `window.__ready = true`, `window.__textAt(x)` returning `[{{"text", "x", "y", "width", "height", "kind"}}]`, plus `window.__film = {{ duration, beatCount, seek(t), gotoBeat(i) }}` (for cinematic) or `window.__seek(u)` + `window.__settle()` (for scroll), and `window.__seams`.
+- Required deterministic hooks: `?capture=1`, `?notext=1`, `window.__ready = true`, `window.__textAt(x)` returning `[{{"text", "x", "y", "width", "height", "kind"}}]`, plus `window.__film = {{ duration, beatCount, seek(t), gotoBeat(i) }}` (for cinematic) or `window.__seek(u)` + `window.__settle()` (for scroll), and `window.__seams`.{scroll_rm_rule}
 - For cinematic with narration={narration}: include a sample voice/subtitle cue (`C` toggles subtitles ON by default).
 - Zero external runtime URLs (bundle everything locally; Three.js if needed is importable via esbuild; import local image/audio assets via ES `import url from '../assets/...'` so esbuild inlines them as `data:` URIs with zero `file://` CORS issues; do not include `<script src="./main.js">` in `src/template.html`).
 - Do NOT overwrite any locked file in `assets.json`.
 
 When `src/` is ready, stop cleanly so Setpiece can bundle `study.html`, run `pregate`, and run independent vision `review`."""
 
+    emit_progress("plan", f"Gate 2 building playable vertical slice ({riskiest_beat}) with {resolved_model}")
     req2 = AgentRequest(
         model=resolved_model,
         initial_message=slice_prompt,
@@ -271,6 +290,7 @@ When `src/` is ready, stop cleanly so Setpiece can bundle `study.html`, run `pre
         )
 
     study_html = resolved_dir / "study.html"
+    emit_progress("plan", f"bundling {study_html.name}")
     build_rep = build(resolved_dir, output_path=study_html, form=form)
     pre_rep = pregate(Path(build_rep.output_path), review_dir=resolved_dir / "review-study", form=form)
     rev_rep = await review(
@@ -283,8 +303,25 @@ When `src/` is ready, stop cleanly so Setpiece can bundle `study.html`, run `pre
         reasoning_effort=reasoning_effort,
     )
 
+    critical_count = sum(1 for d in rev_rep.defects if d.severity == "critical")
+    needs_rev = (not pre_rep.ok) or critical_count > 0
+    status: Literal["ready", "needs_revision"] = "needs_revision" if needs_rev else "ready"
+    if needs_rev:
+        reasons: list[str] = []
+        if not pre_rep.ok:
+            reasons.append(f"pregate failed ({len(pre_rep.failures)} failure(s))")
+        if critical_count > 0:
+            reasons.append(f"independent vision review found {critical_count} critical defect(s)")
+        next_step = (
+            f"Study {build_rep.output_path} needs revision before realization ({'; '.join(reasons)}). "
+            f"Inspect the contact sheets and run `setpiece revise {resolved_dir} {build_rep.output_path}`."
+        )
+    else:
+        next_step = f"Review {build_rep.output_path} and adjust direction or assets.json if desired, then run `setpiece realize {resolved_dir}`."
+    emit_progress("plan", f"complete ({status}, critical_defects={critical_count}, pregate_ok={pre_rep.ok})")
+
     return PlanReport(
-        status="ready",
+        status=status,
         project_dir=str(resolved_dir),
         form=form,
         grounding=grounding,
@@ -295,8 +332,9 @@ When `src/` is ready, stop cleanly so Setpiece can bundle `study.html`, run `pre
         seams_path=str(seams_path),
         study_html_path=build_rep.output_path,
         awaiting_asset_ids=[],
+        critical_defect_count=critical_count,
         riskiest_beat=riskiest_beat,
         pregate=pre_rep,
         review=rev_rep,
-        next_step=f"Review {build_rep.output_path} and adjust direction or assets.json if desired, then run `setpiece realize {resolved_dir}`.",
+        next_step=next_step,
     )
