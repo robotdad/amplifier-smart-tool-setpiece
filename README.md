@@ -46,3 +46,9 @@ setpiece review ./my-story/my-story.html --review-model anthropic/claude-opus-5-
 ```
 
 See the [library reference](docs/01-library.md) and [CLI reference](docs/02-cli.md) for full signatures and options, and [CONTRIBUTING.md](CONTRIBUTING.md) for development commands.
+
+## Contributing
+
+> [!NOTE]
+> This repository is not accepting external contributions or pull requests. Feel free to fork and experiment!
+

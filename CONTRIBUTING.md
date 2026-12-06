@@ -1,5 +1,8 @@
 # Contributing to Setpiece
 
+> [!NOTE]
+> This repository is not accepting external contributions or pull requests. The setup and verification commands below document how the repository is maintained locally; feel free to fork and experiment.
+
 ## Development Setup
 
 ### Prerequisites
