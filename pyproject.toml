@@ -1,7 +1,7 @@
 [project]
 name = "setpiece"
 version = "0.1.0"
-description = "Produces self-contained interactive Cinematic presentations and Scroll (scrollytelling) web experiences from a brief or storyboard"
+description = "Produces self-contained interactive Cinematic 3D films and Scroll (scrollytelling) web essays for direct end-user viewing"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

@@ -4,7 +4,7 @@
 
 # Setpiece Smart Tool
 
-Produces self-contained interactive **Cinematic** presentations and **Scroll** (scrollytelling) web experiences from a brief, source bundle, or upstream storyboard.
+Produces self-contained interactive **Cinematic** 3D films and **Scroll** (scrollytelling) web essays for direct end-user viewing from a brief, source bundle, or upstream storyboard.
 
 **[Website & Live Showcase](https://robotdad.github.io/amplifier-smart-tool-setpiece/)**
 

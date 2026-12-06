@@ -1,6 +1,6 @@
 # Realization and Forms Contract - v1
 
-Status: Approved (2026-12-04)
+Status: Approved (2026-12-05)
 Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contracts/verification-and-review.v1.md`.
 
 **Who relies on this:** Viewers experiencing finished Setpiece outputs in a browser or host Canvas, calling agents embedding or sharing deliverables, and builders implementing the two runtimes.
@@ -29,17 +29,17 @@ Relies on: `docs/00-vision.md`, `contracts/production-study.v1.md`, and `contrac
    ```
 
 3. **Zero unrequested persistent chrome.**
-   No top navigation bars, no floating "Read text / Sources" buttons, no persistent marketing headers. When citations or attribution are present, they live in a calm normal-flow editorial colophon at the end of the document (Scroll) or in a quiet end-card/optional notes drawer when requested (Cinematic).
+   No top navigation bars, no floating "Read text / Sources" buttons, no persistent marketing headers. Both forms are built for direct end-user viewing, never as speaker-support decks for a live talk. When citations or attribution are present, they live in a calm normal-flow editorial colophon at the end of the document (Scroll) or in a quiet end-card (Cinematic).
 
-### Form A: Cinematic (presenter- or playback-controlled interactive 3D/WebGL deck)
+### Form A: Cinematic (viewer- and playback-controlled interactive 3D/WebGL film)
 
-4. **Modular scene-deck runtime (`createDeck`).**
+4. **Modular scene-stage runtime (`createStage`).**
    - Built as self-contained, tightly bounded WebGL2/Three.js scenes joined by explicit physical or atmospheric transition primitives, rather than one giant monolithic world. Scene count, beat count, and total runtime are dictated by the story and content.
    - Each scene owns its own tight camera near/far frustum, motivated directional lighting, atmospheric depth, and unique Three.js shader cache keys (`customProgramCacheKey`) to prevent depth z-fighting and shader collisions.
    - Computed domains (mathematics, data, physics) use real precomputed or live-evaluated values, never decorative fake charts.
 
 5. **Playback, stepping controls, and overview.**
-   - Controls: `ArrowRight` / `Space` / Click advance, `ArrowLeft` back, `A` autoplay toggle (manual input immediately yields autoplay), `O` visual scene overview grid rendered from **real live 1-frame WebGL thumbnails**, `M` mute/unmute, `C` subtitles toggle (when narration is included), `F` fullscreen, `?` keyboard help. Optional `N` presenter notes drawer is included only when a piece is explicitly built for live human presenting.
+   - Controls: `ArrowRight` / `Space` / Click advance, `ArrowLeft` back, `A` autoplay toggle (manual input immediately yields autoplay), `O` visual scene overview grid rendered from **real live 1-frame WebGL thumbnails**, `M` mute/unmute, `C` subtitles toggle (when narration is included), `F` fullscreen, `?` keyboard help. No presenter or speaker notes drawer.
    - Clean, minimal start gate (required for WebAudio/narration unlock in browsers; automatically bypassed under `?capture=1`).
 
 6. **Typography, sound, and optional narration/subtitles.**

@@ -1,8 +1,8 @@
 # Setpiece Vision
 
-Status: Approved (2026-12-04)
+Status: Approved (2026-12-05)
 
-Setpiece is an Amplifier Smart Tool that produces self-contained, interactive visual web stories. Given a topic, source material, or an upstream storyboard, it directs and builds a finished HTML experience in the interaction form that best fits the audience: **Cinematic** (presenter- or playback-controlled interactive 3D/WebGL decks) or **Scroll** (reader-controlled scrollytelling essays).
+Setpiece is an Amplifier Smart Tool that produces self-contained, interactive visual web stories for direct end-user viewing. Given a topic, source material, or an upstream storyboard, it directs and builds a finished HTML experience in the interaction form that best fits the audience: **Cinematic** (viewer- and playback-controlled interactive 3D/WebGL films) or **Scroll** (reader-controlled scrollytelling essays).
 
 Most web generators emit ordinary slide decks with decoration or newsroom sidebars beside generic animations. Setpiece packages the production craft that makes visual web stories hold together: an original visual world anchored by one protagonist object with physical verbs, deliberate transitions between scenes, negative-space typography without muddy scrims, real GPU-rendered verification, and an independent visual review pass before delivery.
 
@@ -10,16 +10,16 @@ Most web generators emit ordinary slide decks with decoration or newsroom sideba
 
 Setpiece separates what is reusable from what must be invented fresh for every story:
 
-- **Reusable (owned by Setpiece):** modular scene-deck and hybrid WebGL2 scroll runtimes, deterministic seek/capture hooks, automated GPU-Chromium pre-gates, independent multi-lens vision review, and portable single-file HTML packaging.
+- **Reusable (owned by Setpiece):** modular WebGL2/Three.js scene-stage and hybrid WebGL2 scroll runtimes, deterministic seek/capture hooks, automated GPU-Chromium pre-gates, independent multi-lens vision review, and portable single-file HTML packaging.
 - **Original every time (locked in art direction before building):** opening hook, protagonist object and its verbs, lighting world and palette, transition vocabulary, ending payoff, and **any desired visual style** directed for the story (not a fixed menu of packaged styles; examples could range from editorial photography or printmaking to architectural drafting, procedural shaders, or mathematical animation). Setpiece never clones another piece's beat sequence or signature gags.
 
 ## Goals
 
 Each goal names an outcome a person or calling agent can check:
 
-1. **Match the interaction form to the story.** Produce a portable, zero-network single-file HTML deliverable in whichever form serves the audience:
-   - **Cinematic:** modular WebGL2/Three.js scenes, live playback/stepping controls, procedural WebAudio, optional generated or supplied narration with synchronized subtitles, and optional presenter notes when built for live delivery.
-   - **Scroll:** hybrid WebGL2, negative-space visual plates, shader interstitials, coordinate-locked SVG leaders, and a full reduced-motion reading edition (reading-led, without narration or speaker notes).
+1. **Match the interaction form to the story.** Produce a portable, zero-network single-file HTML deliverable for direct end-user consumption in whichever form serves the story:
+   - **Cinematic:** modular WebGL2/Three.js scenes, live playback and stepping controls, procedural WebAudio, and optional generated or supplied narration with synchronized subtitles.
+   - **Scroll:** hybrid WebGL2, negative-space visual plates, shader interstitials, coordinate-locked SVG leaders, and a full reduced-motion reading edition (reading-led, without narration).
 2. **Reviewable Production Study before full build (`setpiece plan`).** Before spending rounds building a full piece, produce a compact, inspectable Production Study (verified fact sheet, original art-direction brief, explicit Asset Manifest, seam storyboard, and a playable 2-beat vertical slice) so creative choices can be steered while changes are cheap.
 3. **Open input and asset pipeline.** Accept a raw brief, source material, or any caller-supplied storyboard/outline (through a clean, tool-agnostic JSON/directory handoff schema) regardless of how it was authored, and expose an explicit Asset Manifest so the calling agent, a human creator, or any external media tool (image generators, motion/video tools, 3D renderers, or sound/voice tools) can supply or lock any asset without Setpiece overwriting it, while also supporting optional built-in media adapters for standalone runs.
 4. **Honest, pixel-grounded verification.** Never declare a build finished from code checks or a builder's self-report. Every deliverable passes a free automated GPU-Chromium pre-gate and an independent multi-lens vision review (desktop with type, dense seam strips, true-aspect portrait, and regression against the last human-preferred cut), while honestly disclosing what still needs human eyes or ears (such as audio mix balance, voice pacing, and live scroll feel).

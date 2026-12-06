@@ -140,7 +140,7 @@ async def plan(
             if form == "cinematic"
             else (
                 "FORM: scroll (3-layer hybrid WebGL2 + negative-space plates + code-driven shader interstitials + "
-                "live DOM/SVG overlays + full prefers-reduced-motion reading edition; NO narration or speaker notes). "
+                "live DOM/SVG overlays + full prefers-reduced-motion reading edition; reading-led, NO narration). "
                 "For every beat in assets.json, set `motion_mode` to `frame_sequence`, `live_3d`, or `plate_shader`."
             )
         )

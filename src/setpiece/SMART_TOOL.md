@@ -3,9 +3,9 @@ smart_tool_format: 1
 name: setpiece
 version: 0.1.0
 description: >-
-  Produces self-contained interactive Cinematic presentations and Scroll (scrollytelling) web experiences from a brief or storyboard
+  Produces self-contained interactive Cinematic 3D films and Scroll (scrollytelling) web essays for direct end-user viewing
 use_cases:
-  - Build a self-contained interactive Cinematic 3D/WebGL presentation with optional narration and subtitles
+  - Build a self-contained interactive Cinematic 3D/WebGL film with playback controls, procedural audio, and optional narration + subtitles
   - Build a reversible Scroll (scrollytelling) web essay combining visual plates, WebGL2 shader interstitials, and live DOM/SVG overlays
   - Produce a reviewable Production Study (art direction, Asset Manifest, seam storyboard, playable vertical slice) before full build
   - Run deterministic GPU-Chromium pre-gate checks and independent multi-lens vision review on interactive HTML pieces
@@ -34,13 +34,13 @@ requires:
 
 ---
 
-Produces self-contained interactive Cinematic presentations and Scroll (scrollytelling) web experiences from a brief or storyboard.
+Produces self-contained interactive Cinematic 3D films and Scroll (scrollytelling) web essays for direct end-user viewing.
 
 **The library is the tool.** `setpiece.lib` holds every capability. The CLI is a thin wrapper over it, so anything you can do from the shell you can also do from Python.
 
 ## When to reach for it
 
-- You want an interactive **Cinematic** presentation (modular WebGL2/Three.js scenes, playback/stepping controls, procedural WebAudio, optional narration + subtitles) or a reversible **Scroll** scrollytelling essay as one offline HTML file.
+- You want a self-contained **Cinematic** interactive 3D film (modular WebGL2/Three.js scenes, viewer playback/stepping controls, procedural WebAudio, optional narration + subtitles) or a reversible **Scroll** scrollytelling essay as one offline HTML file.
 - You want a reviewable **Production Study** (`setpiece plan`) proving an original visual world and riskiest beat before committing to a full build.
 - You want deterministic GPU-Chromium QA (`setpiece pregate`) and independent multi-lens vision review (`setpiece review`) returning ranked defects instead of brittle numeric scores.
 

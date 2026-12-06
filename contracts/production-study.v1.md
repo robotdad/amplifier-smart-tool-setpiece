@@ -1,6 +1,6 @@
 # Production Study Contract - v1
 
-Status: Approved (2026-12-04)
+Status: Approved (2026-12-05)
 Relies on: `docs/00-vision.md` and `contracts/invocation.v1.md`.
 
 **Who relies on this:** People steering creative direction, calling agents deciding whether to supply external media, and downstream realization builders.
@@ -11,7 +11,7 @@ Relies on: `docs/00-vision.md` and `contracts/invocation.v1.md`.
 
 1. **Gate 0: Grounding and Fact Sheet (`fact-sheet.md`).**
    - Declare the piece's grounding mode upfront: **factual** (reporting, science, history, technical explainers), **hybrid** (creative framing alongside real claims), or **creative** (fictional, artistic, conceptual, or brand work where factual sourcing is irrelevant).
-   - For **factual** claims (in factual or hybrid pieces): every date, number, quote, attribution, and caveat (such as disputed priority or pending review) is verified and recorded with its source in `fact-sheet.md` before writing screen copy or narration scripts; nothing factual appears on screen, in narration/subtitles, or in optional presenter notes that is absent from `fact-sheet.md`.
+   - For **factual** claims (in factual or hybrid pieces): every date, number, quote, attribution, and caveat (such as disputed priority or pending review) is verified and recorded with its source in `fact-sheet.md` before writing screen copy or narration scripts; nothing factual appears on screen or in narration/subtitles that is absent from `fact-sheet.md`.
    - For **creative** pieces (where facts are irrelevant): Gate 0 records `mode: creative` and imposes no artificial disclaimers or "illustration" labels that would break immersion.
 
 2. **Gate 1: Original Art Direction and Metaphor Brief (`treatment.md`).**

@@ -5,8 +5,8 @@ name: Setpiece
 # Browser tab and search engines.
 title: Setpiece | Amplifier Smart Tools
 description: >-
-  Setpiece produces self-contained interactive Cinematic 3D presentations and reversible Scroll
-  (scrollytelling) web essays from a brief, source bundle, or storyboard, verified by deterministic
+  Setpiece produces self-contained interactive Cinematic 3D films and reversible Scroll
+  (scrollytelling) web essays for direct end-user viewing, verified by deterministic
   GPU-Chromium pre-gate checks and independent vision review.
 
 # The large headline. Each entry is one line.
@@ -14,8 +14,8 @@ promise:
   - Turn a brief into
   - an interactive film.
 standfirst: >-
-  Self-contained Cinematic 3D presentations and reversible Scroll web essays - planned, bundled,
-  and vision-reviewed before you publish.
+  Self-contained Cinematic 3D films and reversible Scroll web essays for direct viewing - planned,
+  bundled, and vision-reviewed before you publish.
 # The tool's color, from its icon. It tints the parts that are the tool's own.
 tint: '#f4d28b'
 prerequisites: Requires Node.js 20+, esbuild, Playwright Chromium, and model provider credentials for generation.
@@ -30,9 +30,9 @@ links:
 requests:
   title: Then ask your agent
   items:
-    - Use Setpiece to plan a Production Study for a 5-beat Cinematic presentation on how Harrison's H4 solved longitude at sea.
+    - Use Setpiece to plan a Production Study for a 5-beat Cinematic 3D film on how Harrison's H4 solved longitude at sea.
     - Use Setpiece to build a reversible Scroll essay on how a tidal harbor drains over six hours, with generated architectural plates and a WebGL2 refraction seam.
-    - Run Setpiece pregate and an independent vision review on my standalone HTML deck, and fix the top defects in one polish pass.
+    - Run Setpiece pregate and an independent vision review on my standalone HTML piece, and fix the top defects in one polish pass.
 
 # The parts of the page under the headline, in order. Each has a kind.
 sections:
@@ -57,7 +57,7 @@ sections:
           model: openai/gpt-6.2-sol + claude-opus-5-5 review
           hint: Click Start, then use Space or Left/Right arrows, O for live scene overview, M for audio.
           summary: >-
-            Five-beat Three.js and WebGL2 presentation on John Harrison's 1759 sea watch H4:
+            Five-beat Three.js and WebGL2 interactive film on John Harrison's 1759 sea watch H4:
             one brass balance-wheel protagonist from the 1707 Scilly shoals to the 1761 Jamaica trial.
         - id: woven-in-copper-and-ferrite
           title: Woven in Copper and Ferrite
@@ -89,7 +89,7 @@ sections:
       agent builds coherent visual worlds instead of slide templates.
     items:
       - title: Cinematic
-        text: Modular Three.js/WebGL2 decks with motivated lighting, procedural WebAudio, live overview, and optional narration + subtitles.
+        text: Modular Three.js/WebGL2 interactive films with motivated lighting, procedural WebAudio, live overview, and optional narration + subtitles.
         own: true
       - title: Scroll
         text: Reversible 3-layer scrollytelling pairing bespoke plates, WebGL2 shader seams, live DOM/SVG overlays, and a reading edition.
@@ -143,7 +143,7 @@ sections:
     use:
       title: Reach for Setpiece when
       items:
-        - You want an interactive 3D/WebGL2 presentation or scrollytelling essay that ships as one self-contained HTML file.
+        - You want an interactive 3D/WebGL2 film or scrollytelling essay for direct viewing that ships as one self-contained HTML file.
         - You want facts grounded in an explicit record (or pure creative freedom without artificial disclaimers).
         - You want automated GPU-browser verification and honest pixel-level critique before publishing.
     other:

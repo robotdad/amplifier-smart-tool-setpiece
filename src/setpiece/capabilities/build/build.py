@@ -36,7 +36,11 @@ def _detect_form(project_dir: Path, explicit_form: FormKind | None) -> FormKind:
         if '"form": "cinematic"' in text or '"form":"cinematic"' in text:
             return "cinematic"
     src_text = ""
-    for candidate in (project_dir / "src" / "main.js", project_dir / "src" / "deck.js"):
+    for candidate in (
+        project_dir / "src" / "main.js",
+        project_dir / "src" / "stage.js",
+        project_dir / "src" / "deck.js",
+    ):
         if candidate.is_file():
             src_text += candidate.read_text(encoding="utf-8", errors="ignore")
     return "cinematic" if "__film" in src_text else "scroll"

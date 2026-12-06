@@ -1,7 +1,7 @@
 # Setpiece Website
 
 This repository's GitHub Pages site uses the Amplifier Smart Tools v0.3.0 family theme (`site/theme/`).
-Page content lives in `site/site.yaml`, and hosted standalone showcase decks live in `site/showcase/`.
+Page content lives in `site/site.yaml`, and hosted standalone showcase pieces live in `site/showcase/`.
 
 ## Build and preview locally
 

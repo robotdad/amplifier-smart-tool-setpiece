@@ -138,7 +138,7 @@ def cli(
         ),
     ] = False,
 ) -> None:
-    """Produces self-contained interactive Cinematic presentations and Scroll (scrollytelling) web experiences from a brief or storyboard"""
+    """Produces self-contained interactive Cinematic 3D films and Scroll (scrollytelling) web essays for direct end-user viewing"""
 
 
 @app.command()

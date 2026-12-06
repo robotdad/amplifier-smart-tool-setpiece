@@ -1,7 +1,7 @@
 ---
 name: setpiece
 description: >-
-  Produces self-contained interactive Cinematic presentations and Scroll (scrollytelling) web experiences from a brief or storyboard. Drive it from the command line as `setpiece`, or from Python through
+  Produces self-contained interactive Cinematic 3D films and Scroll (scrollytelling) web essays for direct end-user viewing. Drive it from the command line as `setpiece`, or from Python through
   `setpiece.lib`. Triggers on "setpiece".
 metadata:
   version: "0.1.0"
@@ -10,7 +10,7 @@ metadata:
 
 # Using setpiece
 
-Produces self-contained interactive Cinematic presentations and Scroll (scrollytelling) web experiences from a brief or storyboard.
+Produces self-contained interactive Cinematic 3D films and Scroll (scrollytelling) web essays for direct end-user viewing.
 
 ## Install
 

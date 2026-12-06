@@ -1,6 +1,6 @@
 # Verification and Independent Review Contract - v1
 
-Status: Approved (2026-12-04)
+Status: Approved (2026-12-05)
 Relies on: `docs/00-vision.md`, `contracts/invocation.v1.md`, and `contracts/realization-and-forms.v1.md`.
 
 **Who relies on this:** People deciding whether a build is ready to view or publish, calling agents gating follow-up work, and polish workers receiving actionable defect lists.
@@ -17,7 +17,7 @@ Relies on: `docs/00-vision.md`, `contracts/invocation.v1.md`, and `contracts/rea
    - **Text, hold-time, and bounds checks (`window.__textAt` + optional `proj`):** deterministically checks active on-screen strings and bounding boxes against `fact-sheet.md` (when present in factual/hybrid mode), checks minimum readable hold time, and catches text-vs-text or text-vs-subject overlap and 3D clipping.
    - **Reverse and jump determinism:** seeks out of order and back to sampled checkpoints; requires PNG mean pixel diff `<= 2/255` (bit-exact `0/255` target for Scroll).
    - **Deterministic offline audio verification (Cinematic):** renders the WebAudio mix via `OfflineAudioContext` and reports peak level (flagging clipping), loudness, and measured level/duration of each planned silence.
-   - **Interactive, narration, and fallback smoke checks:** verifies start-gate dismissal, keyboard controls (`ArrowRight`, `Space`, `ArrowLeft`, `O`, `M`, `A`, plus `C` subtitles and `N` presenter notes when enabled), any interactive widgets (such as a split divider), `prefers-reduced-motion: reduce`, `390x844` portrait rendering, and reports final bundle size (checking against an optional caller-supplied size target when provided, and emitting a non-blocking advisory note if a single-file bundle exceeds 8 MB for host attachment compatibility). When Cinematic narration is enabled, also verifies embedded narration clips decode cleanly, `C` toggles subtitles inside their reserved safe zone, and rapid stepping produces zero overlapping voice tracks.
+   - **Interactive, narration, and fallback smoke checks:** verifies start-gate dismissal, keyboard controls (`ArrowRight`, `Space`, `ArrowLeft`, `O`, `M`, `A`, plus `C` subtitles when narration is enabled), any interactive widgets (such as a split divider), `prefers-reduced-motion: reduce`, `390x844` portrait rendering, and reports final bundle size (checking against an optional caller-supplied size target when provided, and emitting a non-blocking advisory note if a single-file bundle exceeds 8 MB for host attachment compatibility). When Cinematic narration is enabled, also verifies embedded narration clips decode cleanly, `C` toggles subtitles inside their reserved safe zone, and rapid stepping produces zero overlapping voice tracks.
 
 2. **Visual capture suite (retained in `<project>/review/`).**
    `pregate` produces standardized visual artifacts so reviewers never rely on a single noisy metric:
@@ -25,7 +25,7 @@ Relies on: `docs/00-vision.md`, `contracts/invocation.v1.md`, and `contracts/rea
    - **Dense transition strips:** 8-10 frames per seam (`0.2 s` step for Cinematic; fine progress step across every interstitial for Scroll) to expose pops, ghosting, near-plane clips, or choppy wipes.
    - **True-aspect mobile portrait sheet (`390x844`):** tiled strictly at native portrait aspect ratio (`260x562` tiles, NEVER stretched into 16:9 tiles) so aspect distortion is never fabricated.
    - **Text-hidden diagnostic sheet (`?notext=1`):** used strictly as a qualitative story-from-pictures diagnostic to catch decorative wallpaper beside text, never for numeric or pass/fail scoring.
-   - **Interactive UI snapshots (Cinematic):** live start gate, scene overview modal (`O`) showing real thumbnails, and subtitle safe-zone / optional presenter-notes overlays when enabled.
+   - **Interactive UI snapshots (Cinematic):** live start gate, scene overview modal (`O`) showing real thumbnails, and subtitle safe-zone overlay when narration is enabled.
 
 3. **Independent director vision review (`setpiece review`).**
    - Uses a fresh, independent reviewer session (separate from the builder's session and prompt) via `Intelligence` (`AgentRequest.images`), optionally on a distinct `<provider>/<model>` (`review_model`).
