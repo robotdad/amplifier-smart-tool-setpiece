@@ -1,0 +1,150 @@
+# The content of the Setpiece website. The version and platforms come from the manifest.
+kind: tool
+key: setpiece
+name: Setpiece
+# Browser tab and search engines.
+title: Setpiece | Amplifier Smart Tools
+description: >-
+  Setpiece produces self-contained interactive Cinematic 3D presentations and reversible Scroll
+  (scrollytelling) web essays from a brief, source bundle, or storyboard, verified by deterministic
+  GPU-Chromium pre-gate checks and independent vision review.
+
+# The large headline. Each entry is one line.
+promise:
+  - Turn a brief into
+  - an interactive film.
+standfirst: >-
+  Self-contained Cinematic 3D presentations and reversible Scroll web essays - planned, bundled,
+  and vision-reviewed before you publish.
+# The tool's color, from its icon. It tints the parts that are the tool's own.
+tint: '#f4d28b'
+prerequisites: Requires Node.js 20+, esbuild, Playwright Chromium, and model provider credentials for generation.
+guide: docs/02-cli.md
+links:
+  - label: Vision
+    path: docs/00-vision.md
+  - label: CLI reference
+    path: docs/02-cli.md
+
+# The list at the right of the headline. Each entry has a copy button.
+requests:
+  title: Then ask your agent
+  items:
+    - Use Setpiece to plan a Production Study for a 5-beat Cinematic presentation on how Harrison's H4 solved longitude at sea.
+    - Use Setpiece to build a reversible Scroll essay on how a tidal harbor drains over six hours, with generated architectural plates and a WebGL2 refraction seam.
+    - Run Setpiece pregate and an independent vision review on my standalone HTML deck, and fix the top defects in one polish pass.
+
+# The parts of the page under the headline, in order. Each has a kind.
+sections:
+  # Interactive screening room hosting real Setpiece outputs right on the page.
+  - kind: embed
+    id: showcase
+    title: Play real outputs, live.
+    text: >-
+      Every sample below is a single self-contained offline HTML file built by Setpiece with zero
+      external runtime calls, deterministic seeking, and independent cross-model vision review.
+    directory: site/showcase
+    label: Setpiece interactive screening room
+    height: 700
+    caption: Switch between hosted Cinematic and Scroll pieces inline, or open any piece fullscreen in a new tab.
+    content:
+      items:
+        - id: the-longitude-clock
+          title: The Longitude Clock
+          form: cinematic
+          file: ./the-longitude-clock.html
+          size: 613 KB
+          model: openai/gpt-6.2-sol + claude-opus-5-5 review
+          hint: Click Start, then use Space or Left/Right arrows, O for live scene overview, M for audio.
+          summary: >-
+            Five-beat Three.js and WebGL2 presentation on John Harrison's 1759 sea watch H4:
+            one brass balance-wheel protagonist from the 1707 Scilly shoals to the 1761 Jamaica trial.
+        - id: six-hours-of-water
+          title: Six Hours of Water
+          form: scroll
+          file: ./six-hours-of-water.html
+          size: 787 KB
+          model: gemini/gemini-4-neon + Gemini plates + claude-opus-5-5 review
+          hint: Scroll smoothly forward or backward inside the frame; supports full prefers-reduced-motion reading mode.
+          summary: >-
+            Three-beat reversible scrollytelling essay blending live-generated architectural harbor plates,
+            a WebGL2 water-refraction interstitial, and a live SVG tide-gauge rail.
+
+  # The two forms and studio architecture.
+  - kind: blocks
+    id: forms
+    title: Two forms, one disciplined studio.
+    text: >-
+      Setpiece separates planning, media ownership, single-file bundling, and verification so an
+      agent builds coherent visual worlds instead of slide templates.
+    items:
+      - title: Cinematic
+        text: Modular Three.js/WebGL2 decks with motivated lighting, procedural WebAudio, live overview, and optional narration + subtitles.
+        own: true
+      - title: Scroll
+        text: Reversible 3-layer scrollytelling pairing bespoke plates, WebGL2 shader seams, live DOM/SVG overlays, and a reading edition.
+        own: true
+      - title: Production Study
+        text: Gates 0-2 produce a fact sheet, original art bible, open assets.json manifest, seam specs, and a playable vertical slice.
+      - title: Deterministic + Vision QA
+        text: GPU-Chromium pre-gate checks plus an independent vision reviewer returning ranked, pixel-grounded defects.
+
+  # The 4-step studio pipeline on the dark band.
+  - kind: steps
+    id: pipeline
+    title:
+      - From brief to
+      - verified artifact.
+    links:
+      - label: Contracts
+        path: contracts/production-study.v1.md
+    items:
+      - title: Plan the Production Study
+        text: Ground facts (or choose creative mode), design one physical protagonist world, specify every seam midpoint, and declare slots in assets.json.
+      - title: Supply, lock, or generate media
+        text: Caller-supplied and locked assets always win. Optional Gemini or OpenAI adapters fulfill remaining plate or narration slots cleanly.
+      - title: Realize and bundle offline
+        text: Compile modular scenes, shaders, textures, and audio via esbuild into one zero-network HTML file with deterministic capture hooks.
+      - title: Pre-gate, review, and polish
+        text: Run GPU-Chromium determinism, portrait, quote, and audio checks, then run an independent vision director review and targeted polish pass.
+
+  # Cards highlighting verification discipline.
+  - kind: cards
+    id: verification
+    title: Verified before you share it.
+    items:
+      - title: Zero-network HTML
+        text: Every script, shader, texture, plate, and audio cue bundles inline into one portable file.
+        icon: box
+      - title: GPU-Chromium pre-gate
+        text: Automated checks verify 0.0/255 reverse determinism, 390x844 portrait aspect, verbatim quotes, and offline WebAudio peaks.
+        icon: check
+      - title: Independent vision director
+        text: A separate vision model inspects desktop, seam-strip, portrait, and text-hidden sheets and outputs ranked defects, never brittle 1-10 scores.
+        icon: search
+      - title: Caller-first asset lock
+        text: Locked files in assets.json are hash-verified before and after every build and revision pass.
+        icon: loop
+
+  # Fit / non-fit guide.
+  - kind: fit
+    id: fit
+    title: Built for set-piece storytelling.
+    use:
+      title: Reach for Setpiece when
+      items:
+        - You want an interactive 3D/WebGL2 presentation or scrollytelling essay that ships as one self-contained HTML file.
+        - You want facts grounded in an explicit record (or pure creative freedom without artificial disclaimers).
+        - You want automated GPU-browser verification and honest pixel-level critique before publishing.
+    other:
+      title: Pick another tool when
+      items:
+        - You need editable PowerPoint or Google Slides files for rapid collaborative bullet editing.
+        - You need a live multi-page web app backed by databases, authentication, or remote APIs.
+        - You only need static charts or a quick one-page Markdown memo.
+
+# Other tools at the end of the page, by their key in the theme's family.json.
+related:
+  - smart-tool-creator
+  - reality-check
+  - digital-twin-universe

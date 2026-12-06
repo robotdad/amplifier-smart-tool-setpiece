@@ -1,6 +1,12 @@
+<p align="left">
+  <img src="docs/images/setpiece-mark.svg" alt="Setpiece mark" width="64" height="64">
+</p>
+
 # Setpiece Smart Tool
 
 Produces self-contained interactive **Cinematic** presentations and **Scroll** (scrollytelling) web experiences from a brief, source bundle, or upstream storyboard.
+
+**[Website & Live Showcase](https://robotdad.github.io/amplifier-smart-tool-setpiece/)**
 
 This is a [Smart Tool](https://github.com/microsoft/amplifier-smart-tools): a Python library (`setpiece.lib`) with a thin CLI (`setpiece`) over it. Deterministic capabilities run with zero model credentials; model-backed capabilities run through [Amplifier Agent](https://github.com/microsoft/amplifier-agent) (`gemini/gemini-4-neon` default, configurable per run via `<provider>/<model>`).
 
