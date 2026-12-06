@@ -252,7 +252,9 @@ After writing all four files, call the submit tool with `riskiest_beat` and `sli
     scroll_rm_rule = (
         "\n- Reduced motion (`prefers-reduced-motion: reduce`): render a complete, scrollable stacked reading edition "
         "in normal document flow (NEVER collapse `.scroll-track` to a static `100vh` box), AND include a quiet "
-        "`Preview motion` toggle button when reduced motion is active so viewers can inspect continuous scroll transitions on demand."
+        "`Preview motion` toggle button when reduced motion is active. Scope ALL reduced-motion overrides (including "
+        '`transition: none` and `animation: none`) under `html:not([data-motion-override="preview"])` so clicking '
+        "`Preview motion` restores smooth transitions and scrolling cleanly."
         if form == "scroll"
         else ""
     )
