@@ -186,6 +186,25 @@ def require_showable(images: list[Path]) -> None:
             )
 
 
+def _parse_optional_positive_int(env_var: str, default: int) -> int | None:
+    raw = os.environ.get(env_var)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = int(raw.strip())
+    except ValueError:
+        return default
+    return None if value <= 0 else value
+
+
+def stall_guard_config(default_tool_calls: int, default_idle_seconds: int) -> tuple[int | None, int | None]:
+    """Return `(stall_tool_calls, stall_idle_seconds)` honoring optional env overrides (`0` disables)."""
+    return (
+        _parse_optional_positive_int("SETPIECE_STALL_TOOL_CALLS", default_tool_calls),
+        _parse_optional_positive_int("SETPIECE_STALL_IDLE_SECONDS", default_idle_seconds),
+    )
+
+
 def _install_source(extra: str) -> str:
     url = repository_url()
     return f'"{DISTRIBUTION}[{extra}] @ git+{url}"' if url else f'"{DISTRIBUTION}[{extra}]"'

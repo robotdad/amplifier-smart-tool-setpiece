@@ -11,7 +11,7 @@ from setpiece.capabilities.pregate.pregate import pregate
 from setpiece.capabilities.review.review import review
 from setpiece.capabilities.revise.revise import revise
 from setpiece.core.progress import emit_progress
-from setpiece.intelligence.interface import Intelligence, select_intelligence
+from setpiece.intelligence.interface import Intelligence, select_intelligence, stall_guard_config
 from setpiece.intelligence.schemas import AgentRequest, HostWorkspace
 from setpiece.media.interface import ImageBackend, NarrationBackend, fulfill_asset_slots
 from setpiece.runtime.sheets import sha256_file
@@ -157,15 +157,21 @@ Build clean modular `src/` (`src/main.js`, `src/styles.css`, `src/template.html`
   * Cinematic: viewer-controlled interactive 3D film (for direct end-user viewing, never a talk/presenter deck) built as modular `createStage` scenes with tight frustums, motivated directional lighting, `customProgramCacheKey`, live 1-frame WebGL thumbnails in `O` overview, procedural WebAudio + silences. {narration_note}
   * Scroll: 3-layer hybrid WebGL2 + negative-space plates (zero dark scrim cards) + tailored shader interstitials + exact JS/GLSL coordinate lock (`plateToViewport` mirroring `coverUv`) + mobile portrait focal-point reframing preserving key visual relationships + complete scrollable stacked `prefers-reduced-motion: reduce` reading edition (NEVER collapse `.scroll-track` to a static `100vh` box) with a quiet `Preview motion` toggle button (scope ALL reduced-motion CSS overrides including `transition: none`/`animation: none` under `html:not([data-motion-override="preview"])` so clicking `Preview motion` restores live transitions cleanly).
 
+- Edit files directly inside `{resolved_dir}/src/` and stop cleanly as soon as `src/` is written. Do NOT copy `src/` to `/tmp` or build your own Playwright screenshot/pixel-inspection harness — Setpiece automatically runs `build`, GPU-Chromium `pregate`, and independent vision `review` immediately after you stop.
+
 Stop cleanly once `src/` is ready so Setpiece can bundle, run `pregate`, run independent vision `review`, and execute the polish loop."""
 
     emit_progress("realize", f"building full {resolved_form} deliverable with {resolved_model}")
+    r_calls, r_idle = stall_guard_config(default_tool_calls=80, default_idle_seconds=1200)
     req = AgentRequest(
         model=resolved_model,
         initial_message=realize_prompt,
         reasoning_effort=effort,
         workspace=HostWorkspace(path=resolved_dir),
         timeout_seconds=None,
+        stall_tool_calls=r_calls,
+        stall_idle_seconds=r_idle,
+        progress_subpath="src",
     )
     run = await selected.start(req)
     try:

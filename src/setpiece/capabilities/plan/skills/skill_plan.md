@@ -23,6 +23,14 @@ Returns a `PlanReport` with `status`:
 - `needs_revision`: `study_html_path` was built, but `pregate` failed or independent `review` reported `critical` defects (`critical_defect_count > 0`); run `setpiece revise` before `realize`.
 - `awaiting_assets`: lists `awaiting_asset_ids` and exact next step so the caller can supply/lock missing assets and re-run `plan`.
 
+## Writing a good brief
+
+Keep `--brief` / `--brief-file` story-first and concise:
+- **Include:** the subject's core intuition and story beats, audience and tone, visual world / art direction, verbatim excerpts or caller-supplied facts, and what feels like the riskiest visual moment.
+- **Leave out:** Setpiece's own delivery/QA mechanics (`study.html`, offline single-file HTML, reduced motion, deterministic seeking, portrait layout, `window.__*` hooks, absolute filesystem paths, CLI flags, or revision budgets) — Setpiece enforces those automatically at the tool layer.
+- **Don't over-caveat or suppress plates:** avoid long walls of negative disclaimers (*"do not falsely claim..."*), and do **not** tell Setpiece to skip generated plates unless the user explicitly asked for procedural-only artwork (Scroll pieces rely on generated plates for rich visual worlds).
+- Briefs that leak raw local filesystem paths, `window.__*` hooks, or CLI flags are rejected with a `brief-plumbing-leak` error so you can pass those options via CLI flags instead.
+
 ## Example
 
 ```bash

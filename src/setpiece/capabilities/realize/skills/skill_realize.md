@@ -23,6 +23,10 @@ Builds a complete, self-contained Cinematic or Scroll single-file HTML deliverab
 
 Returns a `RealizeReport` with `deliverable_path`, `bytes`, `sha256`, `study_approval`, `revisions_run`, `stopped_on_plateau`, `build`, `pregate`, `review`, `remaining_weaknesses`, and honest `unverified_boundaries`.
 
+## Writing a good brief (direct one-shot mode)
+
+Keep `--brief` / `--brief-file` story-first and concise: describe the core intuition, audience, tone, visual direction, key facts/excerpts, and riskiest visual moment. Leave out Setpiece's own runtime/QA contract (`study.html`, offline HTML, reduced motion, deterministic seeking, `window.__*` hooks, absolute file paths, CLI flags), walls of negative disclaimers, and anti-plate restrictions unless the user explicitly requested procedural-only art.
+
 ## Example
 
 ```bash

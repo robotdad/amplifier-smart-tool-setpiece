@@ -51,6 +51,20 @@ class AgentRequest(BaseModel):
         default=DEFAULT_INTELLIGENCE_REASONING_EFFORT, description="None sends none, for a model that takes none"
     )
     timeout_seconds: int | None = Field(gt=0, description="How long the run may take; None for no limit")
+    stall_tool_calls: int | None = Field(
+        default=None,
+        gt=0,
+        description="Abort if the agent makes this many tool calls with zero file writes in the watched workspace; None disables",
+    )
+    stall_idle_seconds: int | None = Field(
+        default=None,
+        gt=0,
+        description="Abort if this many wall-clock seconds pass with zero file writes in the watched workspace; None disables",
+    )
+    progress_subpath: str | None = Field(
+        default=None,
+        description="Optional relative directory inside workspace (e.g. 'src') whose file updates count as forward progress",
+    )
     resume: str | None = Field(
         default=None,
         description="The session_id of an earlier result to continue in, so the agent keeps what it learned; None starts fresh",

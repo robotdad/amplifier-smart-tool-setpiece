@@ -10,7 +10,7 @@ from setpiece.capabilities.intelligence_models.intelligence_models import reason
 from setpiece.capabilities.pregate.pregate import pregate
 from setpiece.capabilities.review.review import review
 from setpiece.core.progress import emit_progress
-from setpiece.intelligence.interface import Intelligence, select_intelligence
+from setpiece.intelligence.interface import Intelligence, select_intelligence, stall_guard_config
 from setpiece.intelligence.schemas import AgentRequest, HostWorkspace
 from setpiece.runtime.sheets import sha256_file
 from setpiece.schemas import (
@@ -106,15 +106,19 @@ Remember: removing a harmful procedural overlay or simplifying a weak effect is 
 RANKED DEFECTS TO FIX:
 {defects_json}
 
-After editing `src/`, stop and summarize briefly what you changed per passage. Do NOT run git push."""
+After editing `src/` directly in place, stop immediately and summarize briefly what you changed per passage. Do NOT copy `src/` to `/tmp`, do NOT build your own Playwright screenshot/pixel-inspection harness or loop, and do NOT run git push — Setpiece automatically runs `build`, GPU-Chromium `pregate`, and independent vision `review` right after you stop."""
 
     emit_progress("revise", f"polishing {len(previous_review.defects)} defect(s) with {resolved_model}")
+    rev_calls, rev_idle = stall_guard_config(default_tool_calls=50, default_idle_seconds=900)
     request = AgentRequest(
         model=resolved_model,
         initial_message=prompt,
         reasoning_effort=effort,
         workspace=HostWorkspace(path=resolved_dir),
         timeout_seconds=None,
+        stall_tool_calls=rev_calls,
+        stall_idle_seconds=rev_idle,
+        progress_subpath="src",
     )
     run = await selected.start(request)
     try:

@@ -10,10 +10,11 @@ from pydantic import BaseModel, Field
 from setpiece.capabilities.assets.validate_assets import load_asset_manifest
 from setpiece.capabilities.build.build import build
 from setpiece.capabilities.intelligence_models.intelligence_models import reasoning_effort_for
+from setpiece.capabilities.plan.brief_lint import validate_brief_or_raise
 from setpiece.capabilities.pregate.pregate import pregate
 from setpiece.capabilities.review.review import review
 from setpiece.core.progress import emit_progress
-from setpiece.intelligence.interface import Intelligence, select_intelligence
+from setpiece.intelligence.interface import Intelligence, select_intelligence, stall_guard_config
 from setpiece.intelligence.schemas import AgentRequest, HostWorkspace
 from setpiece.media.interface import ImageBackend, NarrationBackend, fulfill_asset_slots
 from setpiece.schemas import (
@@ -100,6 +101,10 @@ async def plan(
             remedy="Pass a topic/brief string or a StoryboardHandoff payload.",
         )
 
+    brief_warnings = validate_brief_or_raise(brief, has_storyboard=storyboard is not None)
+    for warning in brief_warnings:
+        emit_progress("plan", f"brief warning: {warning}")
+
     resolved_dir = project_dir.resolve()
     resolved_dir.mkdir(parents=True, exist_ok=True)
     selected, resolved_model = select_intelligence(intelligence, agent_provider, model, DEFAULT_INTELLIGENCE_MODELS)
@@ -176,6 +181,7 @@ Write these four files inside {resolved_dir}:
 After writing all four files, call the submit tool with `riskiest_beat` and `slice_asset_ids` (the exact IDs from `assets.json` needed for the {slice_beats}-beat vertical slice)."""
 
         emit_progress("plan", f"Gate 0-1 study planning ({form}, {grounding}) with {resolved_model}")
+        g1_calls, g1_idle = stall_guard_config(default_tool_calls=60, default_idle_seconds=900)
         req1 = AgentRequest(
             model=resolved_model,
             initial_message=plan_prompt,
@@ -183,6 +189,8 @@ After writing all four files, call the submit tool with `riskiest_beat` and `sli
             workspace=HostWorkspace(path=resolved_dir),
             output_schema=_PlanSummaryOutput.model_json_schema(),
             timeout_seconds=None,
+            stall_tool_calls=g1_calls,
+            stall_idle_seconds=g1_idle,
         )
         run1 = await selected.start(req1)
         try:
@@ -241,6 +249,7 @@ After writing all four files, call the submit tool with `riskiest_beat` and `sli
             study_html_path=None,
             awaiting_asset_ids=unfilled,
             riskiest_beat=riskiest_beat,
+            brief_warnings=brief_warnings,
             next_step=(
                 f"Populate and lock asset slot(s) {', '.join(unfilled)} in {assets_path} (or configure an "
                 "ImageBackend/NarrationBackend), then re-run `setpiece plan` on this project directory to build study.html."
@@ -266,16 +275,21 @@ Build a clean, modular `src/` (`src/main.js`, `src/styles.css`, `src/template.ht
 - For cinematic with narration={narration}: include a sample voice/subtitle cue (`C` toggles subtitles ON by default).
 - Zero external runtime URLs (bundle everything locally; Three.js if needed is importable via esbuild; import local image/audio assets via ES `import url from '../assets/...'` so esbuild inlines them as `data:` URIs with zero `file://` CORS issues; do not include `<script src="./main.js">` in `src/template.html`).
 - Do NOT overwrite any locked file in `assets.json`.
+- Edit files directly inside `{resolved_dir}/src/` and stop cleanly as soon as `src/` is written. Do NOT copy `src/` to `/tmp` or build your own Playwright screenshot/pixel-inspection harness — Setpiece automatically runs `build`, GPU-Chromium `pregate`, and independent vision `review` immediately after you stop.
 
 When `src/` is ready, stop cleanly so Setpiece can bundle `study.html`, run `pregate`, and run independent vision `review`."""
 
     emit_progress("plan", f"Gate 2 building playable vertical slice ({riskiest_beat}) with {resolved_model}")
+    g2_calls, g2_idle = stall_guard_config(default_tool_calls=80, default_idle_seconds=1200)
     req2 = AgentRequest(
         model=resolved_model,
         initial_message=slice_prompt,
         reasoning_effort=effort,
         workspace=HostWorkspace(path=resolved_dir),
         timeout_seconds=None,
+        stall_tool_calls=g2_calls,
+        stall_idle_seconds=g2_idle,
+        progress_subpath="src",
     )
     run2 = await selected.start(req2)
     try:
@@ -336,6 +350,7 @@ When `src/` is ready, stop cleanly so Setpiece can bundle `study.html`, run `pre
         awaiting_asset_ids=[],
         critical_defect_count=critical_count,
         riskiest_beat=riskiest_beat,
+        brief_warnings=brief_warnings,
         pregate=pre_rep,
         review=rev_rep,
         next_step=next_step,

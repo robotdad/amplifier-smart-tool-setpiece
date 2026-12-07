@@ -8,6 +8,8 @@ import contextlib
 from datetime import UTC
 from importlib.metadata import version
 import json
+from pathlib import Path
+import time
 from typing import Any
 
 from amplifier_agent import (
@@ -37,6 +39,7 @@ from amplifier_agent import (
 )
 from amplifier_agent import McpServer as AmplifierMcpServer
 
+from setpiece.core.progress import emit_progress
 from setpiece.intelligence.events import EventLog, fresh_input
 from setpiece.intelligence.interface import RunDirectory, agent_environment, require_showable, state_directory
 from setpiece.intelligence.schemas import (
@@ -53,6 +56,34 @@ from setpiece.schemas import DEFAULT_INTELLIGENCE_MODELS, SetpieceError
 
 # How long a cancelled turn may take to reach its terminal event before the run stops waiting for it.
 DRAIN_SECONDS = 30
+# Directories inside a project workspace ignored when checking for forward file-write progress.
+_PROGRESS_IGNORED_DIRS = frozenset({".git", "node_modules", "__pycache__", "review", "review-study", "_scratch"})
+_WATCHDOG_POLL_SECONDS = 5.0
+
+
+def workspace_progress_fingerprint(root: Path, subpath: str | None = None) -> tuple[tuple[str, int, int], ...]:
+    """Snapshot `(rel_path, mtime_ns, size)` of workspace files whose edits represent forward progress."""
+    target = (root / subpath) if subpath else root
+    if not target.exists():
+        return ()
+    entries: list[tuple[str, int, int]] = []
+    for path in target.rglob("*"):
+        try:
+            rel_parts = path.relative_to(root).parts
+        except ValueError:
+            continue
+        if any(part in _PROGRESS_IGNORED_DIRS for part in rel_parts):
+            continue
+        if path.is_file():
+            try:
+                st = path.stat()
+            except OSError:
+                continue
+            entries.append(("/".join(rel_parts), st.st_mtime_ns, st.st_size))
+    entries.sort()
+    return tuple(entries)
+
+
 PROVIDERS_DOCUMENTATION = "https://github.com/microsoft/amplifier-agent/blob/main/docs/providers.md"
 # Providers differ in which JSON Schema features they accept in a tool definition, so the submit tool declares any
 # object and the handler validates the output schema, keeping its failures retryable within the turn.
@@ -87,7 +118,35 @@ class AmplifierAgentRun:
         self._cancelling = False
         self._tool_names: dict[str, str] = {}
         self._submitted: dict[str, Any] | None = None
+        self._total_tool_calls = 0
+        self._no_write_tool_calls = 0
+        self._last_progress_monotonic = time.monotonic()
+        self._last_fingerprint = self._snapshot_progress()
+        self._stall_reason: str | None = None
         self._task = asyncio.create_task(self._drive())
+
+    def _watched_label(self) -> str:
+        return (
+            str(self._directory.path / self._request.progress_subpath)
+            if self._request.progress_subpath
+            else str(self._directory.path)
+        )
+
+    def _snapshot_progress(self) -> tuple[tuple[str, int, int], ...]:
+        if self._request.stall_tool_calls is None and self._request.stall_idle_seconds is None:
+            return ()
+        return workspace_progress_fingerprint(self._directory.path, self._request.progress_subpath)
+
+    def _refresh_progress(self) -> bool:
+        if self._request.stall_tool_calls is None and self._request.stall_idle_seconds is None:
+            return False
+        current = self._snapshot_progress()
+        if current != self._last_fingerprint:
+            self._last_fingerprint = current
+            self._no_write_tool_calls = 0
+            self._last_progress_monotonic = time.monotonic()
+            return True
+        return False
 
     @property
     def session_id(self) -> str | None:
@@ -187,6 +246,10 @@ class AmplifierAgentRun:
             if self._cancelling:
                 return self._end(self._cancelled())
             result = await self._take_turn(session, content)
+            if self._stall_reason is not None:
+                return self._end(
+                    AgentResult(text=self._last_text, error=self._stall_reason, session_id=self._session_id)
+                )
             if self._cancelling:
                 return self._end(self._cancelled())
             if self._steering:
@@ -220,12 +283,21 @@ class AmplifierAgentRun:
         self._turn = turn
         # The reader outlives a timeout of this wait, so the turn can still be drained to its terminal event.
         reader = self._reader = asyncio.create_task(self._read(turn))
+        watchdog = (
+            asyncio.create_task(self._idle_watchdog(turn)) if self._request.stall_idle_seconds is not None else None
+        )
         if not self._running.done():
             self._running.set_result(None)
         if self._cancelling or self._steering:
             with contextlib.suppress(Exception):
                 await turn.cancel()
-        await asyncio.wait([reader])
+        try:
+            await asyncio.wait([reader])
+        finally:
+            if watchdog is not None:
+                watchdog.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await watchdog
         if reader.cancelled():
             return TurnResult(state="cancelled")
         result = reader.result()
@@ -233,6 +305,25 @@ class AmplifierAgentRun:
         if text:
             self._last_text = text
         return result
+
+    async def _idle_watchdog(self, turn: Turn) -> None:
+        limit = self._request.stall_idle_seconds
+        if limit is None:
+            return
+        poll = min(_WATCHDOG_POLL_SECONDS, max(0.05, limit / 4))
+        while not self._finished and not self._cancelling and self._stall_reason is None:
+            await asyncio.sleep(poll)
+            self._refresh_progress()
+            elapsed = time.monotonic() - self._last_progress_monotonic
+            if elapsed >= limit:
+                self._stall_reason = (
+                    f"Stall detected: {int(elapsed)}s elapsed with zero file writes in {self._watched_label()} "
+                    f"(tool calls: {self._total_tool_calls}, since last write: {self._no_write_tool_calls})."
+                )
+                emit_progress("agent", self._stall_reason)
+                with contextlib.suppress(Exception):
+                    await turn.cancel()
+                return
 
     async def _drain(self) -> None:
         """Cancel the turn in flight and read it to its end, so the session on disk is whole when resumed."""
@@ -308,6 +399,15 @@ class AmplifierAgentRun:
                     case ToolCallEvent(call=call):
                         self._flush()
                         self._tool_names[call.call_id] = call.name
+                        self._total_tool_calls += 1
+                        self._no_write_tool_calls += 1
+                        if self._total_tool_calls % 15 == 0 and (
+                            self._request.stall_tool_calls is not None or self._request.stall_idle_seconds is not None
+                        ):
+                            emit_progress(
+                                "agent",
+                                f"{self._total_tool_calls} tool calls ({self._no_write_tool_calls} without write in {self._watched_label()})",
+                            )
                         arguments = json.dumps(call.arguments, default=str)
                         self._emit(
                             "tool_call",
@@ -333,6 +433,19 @@ class AmplifierAgentRun:
                             outcome["error"] = resolution.error.message
                             text = text or resolution.error.message
                         self._emit("tool_result", text, outcome, event)
+                        self._refresh_progress()
+                        if (
+                            self._request.stall_tool_calls is not None
+                            and self._stall_reason is None
+                            and self._no_write_tool_calls >= self._request.stall_tool_calls
+                        ):
+                            self._stall_reason = (
+                                f"Stall detected: {self._no_write_tool_calls} consecutive tool calls with zero file writes "
+                                f"in {self._watched_label()} (total tool calls: {self._total_tool_calls})."
+                            )
+                            emit_progress("agent", self._stall_reason)
+                            with contextlib.suppress(Exception):
+                                await turn.cancel()
                     case TurnResult() as result:
                         self._flush()
                         # Snapshots are cumulative for the turn and empty while a call is in flight, so a turn

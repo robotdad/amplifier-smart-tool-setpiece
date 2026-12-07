@@ -531,6 +531,7 @@ class PlanReport(BaseModel):
     awaiting_asset_ids: list[str] = Field(default_factory=list)
     critical_defect_count: int = 0
     riskiest_beat: str = ""
+    brief_warnings: list[str] = Field(default_factory=list)
     pregate: PregateReport | None = None
     review: ReviewReport | None = None
     next_step: str
