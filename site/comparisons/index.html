@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setpiece Model Stack Comparisons</title>
+<style>
+  :root {
+    --bg: #10141b;
+    --bar: #161b24;
+    --subbar: #121720;
+    --line: rgba(238, 242, 246, 0.14);
+    --ink: #eef2f6;
+    --muted: #9aa5b5;
+    --gold: #f4d28b;
+    --gold-ink: #12161c;
+    --teal: #8cd4c9;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 10px 14px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--line);
+  }
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .group-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .btn:hover { border-color: rgba(244, 210, 139, 0.55); }
+  .btn[aria-selected="true"] {
+    background: var(--gold);
+    color: var(--gold-ink);
+    border-color: var(--gold);
+  }
+  .btn.topic[aria-selected="true"] {
+    background: rgba(140, 212, 201, 0.18);
+    color: var(--teal);
+    border-color: rgba(140, 212, 201, 0.65);
+  }
+  .pill {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .btn[aria-selected="true"] .pill { background: rgba(18, 22, 28, 0.18); }
+  .btn.topic[aria-selected="true"] .pill { background: rgba(140, 212, 201, 0.22); }
+  .launch {
+    text-decoration: none;
+    color: var(--gold);
+    border: 1px solid rgba(244, 210, 139, 0.45);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .launch:hover { background: rgba(244, 210, 139, 0.14); }
+  .provenance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 8px 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--subbar);
+    border-bottom: 1px solid var(--line);
+  }
+  .kv strong { color: var(--ink); font-weight: 600; }
+  .kv code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: #d8e1ec;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .note {
+    margin-left: auto;
+    color: var(--muted);
+  }
+  .stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #070a0f;
+  }
+  .stage iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #070a0f;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="group" id="topics" role="tablist" aria-label="Comparison topics">
+      <span class="group-label">Topic</span>
+    </div>
+    <div class="group" id="models" role="tablist" aria-label="Model stacks">
+      <span class="group-label">Stack</span>
+    </div>
+    <a class="launch" id="fullscreen-link" href="./watch-scroll-sol.html" target="_blank" rel="noopener">Open fullscreen -&gt;</a>
+  </div>
+  <div class="provenance" id="provenance">
+    <span>Loading model comparison studies...</span>
+  </div>
+  <div class="stage">
+    <iframe id="player" title="Setpiece model comparison study" src="./watch-scroll-sol.html" allow="autoplay; fullscreen"></iframe>
+  </div>
+</div>
+<script>
+(async function () {
+  let topics = [];
+  try {
+    const res = await fetch('./content.json');
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.topics)) topics = data.topics;
+    }
+  } catch (_) {}
+  if (!topics.length) return;
+
+  const topicsEl = document.getElementById('topics');
+  const modelsEl = document.getElementById('models');
+  const provEl = document.getElementById('provenance');
+  const player = document.getElementById('player');
+  const link = document.getElementById('fullscreen-link');
+
+  let activeTopic = topics[0];
+  let activeModelKey = activeTopic.runs[0].key;
+
+  function addKv(label, value, isCode) {
+    const span = document.createElement('span');
+    span.className = 'kv';
+    const strong = document.createElement('strong');
+    strong.textContent = label + ': ';
+    span.appendChild(strong);
+    if (isCode) {
+      const code = document.createElement('code');
+      code.textContent = value;
+      span.appendChild(code);
+    } else {
+      span.appendChild(document.createTextNode(value));
+    }
+    provEl.appendChild(span);
+  }
+
+  function renderRun(run) {
+    activeModelKey = run.key;
+    for (const btn of modelsEl.querySelectorAll('button')) {
+      btn.setAttribute('aria-selected', btn.dataset.key === run.key ? 'true' : 'false');
+    }
+    player.src = run.file;
+    player.title = activeTopic.title + ' — ' + run.label;
+    link.href = run.file;
+
+    provEl.innerHTML = '';
+    addKv('Calling agent', run.calling_agent, true);
+    addKv('Setpiece build', run.build_model, true);
+    addKv('Vision review', run.review_model, true);
+    if (run.media) addKv('Media', run.media, false);
+    addKv('Pipeline', run.pipeline + ' · ' + run.size, false);
+    if (run.note) {
+      const note = document.createElement('span');
+      note.className = 'note';
+      note.textContent = run.note;
+      provEl.appendChild(note);
+    }
+  }
+
+  function renderTopic(topic) {
+    activeTopic = topic;
+    for (const btn of topicsEl.querySelectorAll('button')) {
+      btn.setAttribute('aria-selected', btn.dataset.id === topic.id ? 'true' : 'false');
+    }
+    for (const btn of Array.from(modelsEl.querySelectorAll('button'))) btn.remove();
+    for (const run of topic.runs) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.role = 'tab';
+      btn.dataset.key = run.key;
+      btn.textContent = run.label;
+      btn.addEventListener('click', () => renderRun(run));
+      modelsEl.appendChild(btn);
+    }
+    const matching = topic.runs.find((r) => r.key === activeModelKey) || topic.runs[0];
+    renderRun(matching);
+  }
+
+  for (const topic of topics) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn topic';
+    btn.role = 'tab';
+    btn.dataset.id = topic.id;
+    const pill = document.createElement('span');
+    pill.className = 'pill';
+    pill.textContent = topic.form;
+    btn.append(pill, document.createTextNode(topic.title));
+    btn.addEventListener('click', () => renderTopic(topic));
+    topicsEl.appendChild(btn);
+  }
+
+  renderTopic(topics[0]);
+})();
+</script>
+</body>
+</html>

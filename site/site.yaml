@@ -41,12 +41,13 @@ sections:
     id: showcase
     title: Play real outputs, live.
     text: >-
-      Every sample below is a single self-contained offline HTML file built by Setpiece with zero
-      external runtime calls, deterministic seeking, and independent cross-model vision review.
+      Every sample on this page is an unsteered single-prompt run — zero human art direction,
+      zero follow-up tweaks, and zero hand-editing. Each artifact below is a self-contained offline
+      HTML file planned, bundled, pre-gated, and vision-reviewed automatically by Setpiece.
     directory: site/showcase
     label: Setpiece interactive screening room
     height: 700
-    caption: Switch between hosted Cinematic and Scroll pieces inline, or open any piece fullscreen in a new tab.
+    caption: Full multi-beat realizations from single unsteered prompts. Switch pieces inline, or open any piece fullscreen in a new tab.
     content:
       items:
         - id: the-longitude-clock
@@ -79,6 +80,97 @@ sections:
           summary: >-
             Three-beat reversible scrollytelling essay blending live-generated architectural harbor plates,
             a WebGL2 water-refraction interstitial, and a live SVG tide-gauge rail.
+
+  # Side-by-side comparison of three model stacks driven from identical unsteered prompts.
+  - kind: embed
+    id: comparisons
+    title: Same prompt, three model stacks.
+    text: >-
+      These six 2-beat Production Studies were generated from identical three-sentence prompts with
+      no human direction or hand-editing — comparing Sol, Opus, and Neon as calling agents paired
+      with their matching Setpiece build models across both Scroll and Cinematic 3D forms.
+    directory: site/comparisons
+    label: Setpiece model stack comparison screening room
+    height: 700
+    caption: Pick a topic and switch between Sol, Opus, and Neon to compare unsteered 2-beat Production Studies side by side.
+    content:
+      topics:
+        - id: mechanical-watch
+          title: Mechanical Watch
+          form: scroll
+          prompt: >-
+            Explain how a mechanical watch keeps time without electricity: mainspring energy,
+            gear train, escapement + balance wheel/hairspring slicing tension into ticks, and why
+            removing the escapement lets the spring unwind in a blur.
+          runs:
+            - key: sol
+              label: Sol
+              file: ./watch-scroll-sol.html
+              size: 877 KB
+              calling_agent: openai/gpt-6.1-sol
+              build_model: openai/gpt-6.2-sol
+              review_model: openai/gpt-6.2-sol
+              media: 2 Gemini WebP plates
+              pipeline: plan + 1 auto-revise
+              note: Unsteered 2-beat Scroll study; pregate passed (0 critical defects).
+            - key: opus
+              label: Opus
+              file: ./watch-scroll-opus.html
+              size: 620 KB
+              calling_agent: anthropic/claude-opus-5-5
+              build_model: anthropic/claude-opus-5-5
+              review_model: anthropic/claude-opus-5-5
+              media: 1 Gemini WebP plate
+              pipeline: plan + 1 auto-revise
+              note: Unsteered 2-beat Scroll study; cleared 1 critical defect in revise.
+            - key: neon
+              label: Neon
+              file: ./watch-scroll-neon.html
+              size: 676 KB
+              calling_agent: gemini/gemini-4-neon
+              build_model: gemini/gemini-4-neon
+              review_model: anthropic/claude-opus-5-5 (auto vision fallback)
+              media: 2 Gemini WebP plates
+              pipeline: plan + 1 auto-revise
+              note: Unsteered 2-beat Scroll study; pregate passed (0 critical defects).
+        - id: gps-trilateration
+          title: GPS Trilateration
+          form: cinematic
+          prompt: >-
+            Explain how GPS finds you to within a few meters using time: atomic-clock satellites
+            at ~20,200 km, light-speed arrival delays into intersecting spheres, and why a fourth
+            satellite solves the receiver's clock offset (~300 m per microsecond).
+          runs:
+            - key: sol
+              label: Sol
+              file: ./gps-cinematic-sol.html
+              size: 554 KB
+              calling_agent: openai/gpt-6.1-sol
+              build_model: openai/gpt-6.2-sol
+              review_model: openai/gpt-6.2-sol
+              media: Procedural 3D + WebAudio
+              pipeline: plan + 1 auto-revise
+              note: Unsteered 2-beat Cinematic study; pregate passed (0 critical defects).
+            - key: opus
+              label: Opus
+              file: ./gps-cinematic-opus.html
+              size: 533 KB
+              calling_agent: anthropic/claude-opus-5-5
+              build_model: anthropic/claude-opus-5-5
+              review_model: anthropic/claude-opus-5-5
+              media: Procedural 3D + WebAudio
+              pipeline: plan only (pre-revise study)
+              note: Unsteered 2-beat Cinematic study; pregate passed (0 critical defects); revise stopped by stall guard.
+            - key: neon
+              label: Neon
+              file: ./gps-cinematic-neon.html
+              size: 552 KB
+              calling_agent: gemini/gemini-4-neon
+              build_model: gemini/gemini-4-neon
+              review_model: anthropic/claude-opus-5-5 (auto vision fallback)
+              media: Procedural 3D + WebAudio
+              pipeline: plan + 1 auto-revise
+              note: Unsteered 2-beat Cinematic study; pregate passed (0 critical defects).
 
   # The two forms and studio architecture.
   - kind: blocks

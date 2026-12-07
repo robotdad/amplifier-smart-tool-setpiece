@@ -181,7 +181,11 @@
     player.src = item.file;
     player.title = item.title;
     link.href = item.file;
-    summary.innerHTML = '<strong>' + item.title + '</strong> (' + item.size + ') - ' + item.summary;
+    const stack = item.model ? ' [' + item.model + ']' : '';
+    summary.innerHTML = '';
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = item.title;
+    summary.append(titleEl, document.createTextNode(' (' + item.size + ')' + stack + ' — ' + item.summary));
     hint.textContent = item.hint || '';
   }
 
