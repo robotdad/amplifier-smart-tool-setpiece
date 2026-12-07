@@ -6,7 +6,7 @@
 
 Produces self-contained interactive **Cinematic** 3D films and **Scroll** (scrollytelling) web essays for direct end-user viewing from a brief, source bundle, or upstream storyboard.
 
-**[Website & Live Showcase](https://robotdad.github.io/amplifier-smart-tool-setpiece/)**
+**[Live Website & Interactive Showcase → https://robotdad.github.io/amplifier-smart-tool-setpiece/](https://robotdad.github.io/amplifier-smart-tool-setpiece/)** — play full unsteered Cinematic 3D & Scroll outputs and side-by-side Sol / Opus / Neon comparisons right in the browser.
 
 This is a [Smart Tool](https://github.com/microsoft/amplifier-smart-tools): a Python library (`setpiece.lib`) with a thin CLI (`setpiece`) over it. Deterministic capabilities run with zero model credentials; model-backed capabilities run through [Amplifier Agent](https://github.com/microsoft/amplifier-agent) (`gemini/gemini-4-neon` default, configurable per run via `<provider>/<model>`).
 
